@@ -42,7 +42,7 @@ export default function AdminLayout({
         )}>
         <AdminSidebar />
         <SidebarInset>
-            <div className="p-4 sm:p-6 lg:p-8">
+            <div className="p-4 sm:p-6 lg:p-8 h-full">
               {children}
             </div>
         </SidebarInset>
