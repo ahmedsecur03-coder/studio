@@ -67,5 +67,10 @@
   "admin.ai.form.generate_button": "توليد النصوص",
   "admin.ai.generating": "جاري توليد النصوص... قد يستغرق هذا بعض الوقت.",
   "admin.ai.results_title": "النصوص المولّدة",
-  "admin.ai.copy_button": "نسخ"
+  "admin.ai.copy_button": "نسخ",
+  "admin.ai.form.title_en_label": "عنوان العمل (الإنجليزية)",
+  "admin.ai.form.title_ar_label": "عنوان العمل (العربية)",
+  "admin.ai.create_work_button": "إنشاء عمل",
+  "admin.ai.work_created_success": "تم إنشاء عمل جديد في معرض الأعمال بنجاح.",
+  "admin.ai.creating_work": "جاري إنشاء العمل..."
 }
