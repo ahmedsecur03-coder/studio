@@ -1,0 +1,93 @@
+/**
+ * This ruleset enforces a security model for a public-facing voice-over artist portfolio.
+ *
+ * Core Philosophy:
+ * The primary goal is to make all portfolio content (audio files, categories, and scripts)
+ * publicly readable by any visitor, including those who are not signed in. All write
+ * operations (creating, updating, or deleting content) are denied by default, as the
+ * application's data model does not specify a clear administrative or ownership role.
+ * This creates a secure, read-only state, preventing any unauthorized modification.
+ *
+ * Data Structure:
+ * The data is organized into three distinct, top-level collections:
+ * - /audio_files/{audioFileId}: Core audio file metadata.
+ * - /categories/{categoryId}: Categories to organize audio files.
+ * - /ai_generated_scripts/{aiGeneratedScriptId}: Scripts associated with audio files.
+ * These collections are related by ID but are structurally independent, which simplifies
+ * security rules and queries.
+ *
+ * Key Security Decisions:
+ * - Public Read Access: All collections are configured to allow public `get` and `list`
+ *   operations to ensure the portfolio is viewable by everyone.
+ * - Write Access Denied: All write operations (`create`, `update`, `delete`) are
+ *   explicitly set to `false`. This is the most secure posture given the absence of a
+ *   defined admin role or ownership field (e.g., 'ownerId') on the data entities.
+ *   TODO comments are included to guide the developer on implementing admin-only controls
+ *   when that role is defined.
+ * - No Data Shape Validation: In line with the prototyping philosophy, these rules do not
+ *   validate the schema of the data being written. The focus is strictly on authorization.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    // Returns true if the user is authenticated.
+    // function isSignedIn() {
+    //   return request.auth != null;
+    // }
+
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Manages access to audio file metadata.
+     * @path /audio_files/{audioFileId}
+     * @allow (get) Any user, signed-in or anonymous, can read an audio file's details.
+     * @deny (create) A user attempts to upload a new audio file document.
+     * @principle Publicly readable data with writes restricted to an administrator.
+     */
+    match /audio_files/{audioFileId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only creation. Ex: `if isAdmin();`
+      allow update: if false; // TODO: Implement admin-only updates. Ex: `if isAdmin();`
+      allow delete: if false; // TODO: Implement admin-only deletion. Ex: `if isAdmin();`
+    }
+
+    /**
+     * @description Manages access to audio file categories.
+     * @path /categories/{categoryId}
+     * @allow (list) Any user, signed-in or anonymous, can list all available categories.
+     * @deny (update) A user attempts to rename a category.
+     * @principle Publicly readable data with writes restricted to an administrator.
+     */
+    match /categories/{categoryId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only creation. Ex: `if isAdmin();`
+      allow update: if false; // TODO: Implement admin-only updates. Ex: `if isAdmin();`
+      allow delete: if false; // TODO: Implement admin-only deletion. Ex: `if isAdmin();`
+    }
+
+    /**
+     * @description Manages access to AI-generated scripts for audio files.
+     * @path /ai_generated_scripts/{aiGeneratedScriptId}
+     * @allow (get) Any user, signed-in or anonymous, can read a script.
+     * @deny (create) A user attempts to add a new script document.
+     * @principle Publicly readable data with writes restricted to an administrator.
+     */
+    match /ai_generated_scripts/{aiGeneratedScriptId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only creation. Ex: `if isAdmin();`
+      allow update: if false; // TODO: Implement admin-only updates. Ex: `if isAdmin();`
+      allow delete: if false; // TODO: Implement admin-only deletion. Ex: `if isAdmin();`
+    }
+  }
+}
