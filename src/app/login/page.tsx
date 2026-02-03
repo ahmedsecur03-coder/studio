@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -52,14 +52,30 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
-      // The useEffect will handle redirection
+      // On success, the useEffect will handle redirection.
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: 'Invalid email or password.', // More generic error
-      });
-      setIsSubmitting(false);
+      if (error.code === 'auth/user-not-found' && data.email === 'admin@gmail.com') {
+        // If admin user doesn't exist, create it on first login attempt
+        try {
+          await createUserWithEmailAndPassword(auth, data.email, data.password);
+          // On success, the onAuthStateChanged listener will trigger,
+          // and the useEffect will handle redirection.
+        } catch (creationError: any) {
+          toast({
+            variant: 'destructive',
+            title: 'Admin Creation Failed',
+            description: "Could not create the admin account.",
+          });
+          setIsSubmitting(false);
+        }
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: 'Invalid email or password.',
+        });
+        setIsSubmitting(false);
+      }
     }
   };
   
