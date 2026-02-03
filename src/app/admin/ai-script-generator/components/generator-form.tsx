@@ -6,11 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "@/hooks/use-translation";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useStorage } from "@/firebase/provider";
-import { addDocumentNonBlocking } from "@/firebase";
+import { useFirestore, useStorage, useMemoFirebase } from "@/firebase/provider";
+import { addDocumentNonBlocking, useCollection } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
-import type { AudioWork } from "@/lib/types";
+import type { AudioWork, Category } from "@/lib/types";
 
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,9 +18,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Loader2, Copy } from "lucide-react";
 import { generateScriptsAction } from "@/app/actions/generate-scripts.action";
+
+const languages = ['Arabic', 'English', 'Both'];
 
 const formSchema = z.object({
   title_en: z.string().min(1, "Title is required"),
@@ -28,6 +31,9 @@ const formSchema = z.object({
   audioFile: z.any().refine(file => file?.length > 0, "Audio file is required."),
   originalScript: z.string().min(10, "Script must be at least 10 characters."),
   numAlternatives: z.coerce.number().int().min(1).max(5),
+  category: z.string().min(1, "Category is required"),
+  language: z.enum(['Arabic', 'English', 'Both']),
+  style: z.string().min(1, "Style is required"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -35,7 +41,7 @@ type FormValues = z.infer<typeof formSchema>;
 const generateWaveform = () => Array.from({ length: 100 }, () => Math.random());
 
 export function GeneratorForm() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { toast } = useToast();
   const firestore = useFirestore();
   const storage = useStorage();
@@ -44,6 +50,12 @@ export function GeneratorForm() {
   const [creatingIndex, setCreatingIndex] = useState<number | null>(null);
   const [generatedScripts, setGeneratedScripts] = useState<string[]>([]);
   
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
+  const { data: categories } = useCollection<Category>(categoriesQuery);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -51,6 +63,9 @@ export function GeneratorForm() {
       title_ar: "",
       originalScript: "",
       numAlternatives: 3,
+      category: "",
+      language: "English",
+      style: "",
     },
   });
 
@@ -118,9 +133,9 @@ export function GeneratorForm() {
                 ar: form.getValues("title_ar"),
             },
             description: { en: "", ar: "" },
-            category: 'Commercial',
-            language: 'English',
-            style: 'Generated',
+            category: form.getValues("category"),
+            language: form.getValues("language"),
+            style: form.getValues("style"),
             audioSrc: audioSrc,
             waveform: generateWaveform(),
             originalScript: {
@@ -181,6 +196,68 @@ export function GeneratorForm() {
                       <FormMessage />
                     </FormItem>
                   )}
+                />
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                    <FormItem>
+                        <Label>{t('admin.portfolio.form.category')}</Label>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {categories?.map(cat => (
+                            <SelectItem key={cat.id} value={cat.id!}>
+                                {cat.name[lang]}
+                            </SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="language"
+                    render={({ field }) => (
+                    <FormItem>
+                        <Label>{t('admin.portfolio.form.language')}</Label>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                            <SelectValue placeholder="Select a language" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {languages.map(lang => (
+                            <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="style"
+                    render={({ field }) => (
+                    <FormItem>
+                        <Label>{t('admin.portfolio.form.style')}</Label>
+                        <FormControl>
+                        <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
                 />
               </div>
 
@@ -263,7 +340,7 @@ export function GeneratorForm() {
                     <Button 
                         size="sm"
                         onClick={() => handleCreateWork(script, index)} 
-                        disabled={isGenerating || creatingIndex !== null}
+                        disabled={isGenerating || creatingIndex !== null || !form.formState.isValid}
                     >
                       {creatingIndex === index && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                       {creatingIndex === index ? t('admin.ai.creating_work') : t('admin.ai.create_work_button')}
