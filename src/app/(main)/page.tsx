@@ -22,8 +22,12 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && user && user.email === 'admin@gmail.com') {
-      router.replace('/admin');
+    if (!isUserLoading && user) {
+      if (user.email === 'admin@gmail.com') {
+        router.replace('/admin');
+      } else {
+        router.replace('/my-requests');
+      }
     }
   }, [user, isUserLoading, router]);
 
@@ -44,7 +48,7 @@ export default function HomePage() {
 
   const featuredWorks = audioWorks?.slice(0, 3) || [];
 
-  if (isUserLoading || (user && user.email === 'admin@gmail.com')) {
+  if (isUserLoading || user) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
