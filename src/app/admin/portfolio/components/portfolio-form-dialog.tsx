@@ -27,10 +27,11 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { useTranslation } from "@/hooks/use-translation";
 import { useToast } from "@/hooks/use-toast";
 import type { AudioWork, AudioCategory } from "@/lib/types";
-import { useFirestore } from "@/firebase/provider";
+import { useFirestore, useStorage } from "@/firebase/provider";
 import { collection, doc } from "firebase/firestore";
 import { addDocumentNonBlocking, setDocumentNonBlocking, WithId } from "@/firebase";
 import { Loader2 } from "lucide-react";
+import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
 
 
 const formSchema = z.object({
@@ -62,6 +63,7 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const firestore = useFirestore();
+  const storage = useStorage();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -94,30 +96,41 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
 
 
   const onSubmit = async (values: FormValues) => {
-    if (!firestore) return;
+    if (!firestore || !storage) return;
     setIsSaving(true);
     
-    // In a real app, you would handle file uploads to a service like Firebase Storage
-    // and get a URL. For now, we'll use a placeholder.
-    const audioSrc = work?.audioSrc || "/audio/sample-new.mp3";
-    
-    const data: AudioWork = {
-      title: {
-        en: values.title_en,
-        ar: values.title_ar,
-      },
-      description: {
-        en: values.description_en,
-        ar: values.description_ar,
-      },
-      category: values.category,
-      language: values.language,
-      style: values.style,
-      audioSrc: audioSrc,
-      waveform: work?.waveform || generateWaveform(),
-    };
+    let audioSrc = work?.audioSrc || "";
+    const audioFile = values.audioFile?.[0];
 
     try {
+      if (!work && !audioFile) {
+        toast({ variant: "destructive", title: "Error", description: "An audio file is required for new entries." });
+        setIsSaving(false);
+        return;
+      }
+      
+      if (audioFile) {
+        const fileRef = storageRef(storage, `audio_files/${Date.now()}_${audioFile.name}`);
+        await uploadBytes(fileRef, audioFile);
+        audioSrc = await getDownloadURL(fileRef);
+      }
+      
+      const data: AudioWork = {
+        title: {
+          en: values.title_en,
+          ar: values.title_ar,
+        },
+        description: {
+          en: values.description_en,
+          ar: values.description_ar,
+        },
+        category: values.category,
+        language: values.language,
+        style: values.style,
+        audioSrc: audioSrc,
+        waveform: work?.waveform || generateWaveform(),
+      };
+
       if (work) {
         // Update existing document
         const docRef = doc(firestore, 'audio_files', work.id);
@@ -126,7 +139,7 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
       } else {
         // Add new document
         const collectionRef = collection(firestore, 'audio_files');
-        await addDocumentNonBlocking(collectionRef, data);
+        addDocumentNonBlocking(collectionRef, data);
         toast({ title: "Success", description: "New work added." });
       }
       setIsOpen(false);
