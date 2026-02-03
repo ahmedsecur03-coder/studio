@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { PortfolioCard } from "@/components/portfolio-card";
-import { useCollection, WithId } from "@/firebase";
+import { useCollection, WithId, useUser } from "@/firebase";
 import { AudioWork, Category } from "@/lib/types";
 import { collection } from "firebase/firestore";
 import { useFirestore, useMemoFirebase } from "@/firebase/provider";
@@ -15,6 +18,14 @@ export default function HomePage() {
   const { t, lang } = useTranslation();
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-background');
   const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && user && user.email === 'admin@gmail.com') {
+      router.replace('/admin');
+    }
+  }, [user, isUserLoading, router]);
 
   const audioWorksQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -32,6 +43,14 @@ export default function HomePage() {
   const isLoading = isLoadingWorks || isLoadingCategories;
 
   const featuredWorks = audioWorks?.slice(0, 3) || [];
+
+  if (isUserLoading || (user && user.email === 'admin@gmail.com')) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div>
