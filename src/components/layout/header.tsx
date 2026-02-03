@@ -11,7 +11,7 @@ import Logo from '@/components/logo';
 import { LangSwitcher } from '@/components/lang-switcher';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 export function Header() {
   const { t } = useTranslation();
@@ -20,9 +20,16 @@ export function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const [isSheetOpen, setSheetOpen] = React.useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   const handleLogout = () => {
-    auth.signOut();
+    if (auth) {
+      auth.signOut();
+    }
     router.push('/');
   };
 
@@ -66,7 +73,7 @@ export function Header() {
           {isRegularUser && <Link href="/my-requests" className="text-muted-foreground transition-colors hover:text-primary">{t('nav.my_requests')}</Link>}
         </nav>
         <div className="flex items-center gap-2">
-          <LangSwitcher />
+          {isClient ? <LangSwitcher /> : <div className="h-10 w-10" />}
           
           {isUserLoading ? (
              <div className="h-8 w-16 animate-pulse rounded-md bg-muted-foreground/20" />
@@ -80,32 +87,36 @@ export function Header() {
              </div>
           )}
 
-          <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
-                <Menu />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <div className="mt-8 flex flex-col items-center space-y-6">
-                {renderNavLinks(true)}
-                 {isAdmin && <Link href="/admin" onClick={closeSheet} className="py-2 text-lg text-muted-foreground">{t('nav.admin')}</Link>}
-                 {isRegularUser && <Link href="/my-requests" onClick={closeSheet} className="py-2 text-lg text-muted-foreground">{t('nav.my_requests')}</Link>}
-                <div className="pt-4">
-                  {!isUserLoading && (
-                    <>
-                      {user ? (
-                        <Button onClick={() => { handleLogout(); closeSheet(); }} variant="outline" size="lg">{t('nav.logout')}</Button>
-                      ) : (
-                        !pathname.startsWith('/login') && <Button asChild variant="outline" size="lg"><Link href="/login" onClick={closeSheet}>{t('nav.login')}</Link></Button>
-                      )}
-                    </>
-                  )}
-                 </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+          {isClient ? (
+            <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden">
+                  <Menu />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent>
+                <div className="mt-8 flex flex-col items-center space-y-6">
+                  {renderNavLinks(true)}
+                   {isAdmin && <Link href="/admin" onClick={closeSheet} className="py-2 text-lg text-muted-foreground">{t('nav.admin')}</Link>}
+                   {isRegularUser && <Link href="/my-requests" onClick={closeSheet} className="py-2 text-lg text-muted-foreground">{t('nav.my_requests')}</Link>}
+                  <div className="pt-4">
+                    {!isUserLoading && (
+                      <>
+                        {user ? (
+                          <Button onClick={() => { handleLogout(); closeSheet(); }} variant="outline" size="lg">{t('nav.logout')}</Button>
+                        ) : (
+                          !pathname.startsWith('/login') && <Button asChild variant="outline" size="lg"><Link href="/login" onClick={closeSheet}>{t('nav.login')}</Link></Button>
+                        )}
+                      </>
+                    )}
+                   </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <div className="h-10 w-10 md:hidden" />
+          )}
         </div>
       </div>
     </header>
