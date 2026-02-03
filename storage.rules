@@ -1,0 +1,12 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow public read access for all files, so anyone can play the audio.
+    // Restrict write (upload, update, delete) access to the admin user.
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == 'admin@gmail.com';
+    }
+  }
+}
