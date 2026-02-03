@@ -38,17 +38,17 @@ export function AudioPlayer({ src, waveform }: AudioPlayerProps) {
     }
   };
 
-  const handleTimeUpdate = () => {
+  const handleTimeUpdate = useCallback(() => {
     if (audioRef.current) {
       setCurrentTime(audioRef.current.currentTime);
     }
-  };
+  }, []);
 
-  const handleLoadedMetadata = () => {
+  const handleLoadedMetadata = useCallback(() => {
     if (audioRef.current) {
       setDuration(audioRef.current.duration);
     }
-  };
+  }, []);
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
     if (audioRef.current) {
@@ -83,20 +83,23 @@ export function AudioPlayer({ src, waveform }: AudioPlayerProps) {
 
   useEffect(() => {
     const audio = audioRef.current;
+    const onEnded = () => setIsPlaying(false);
+
     if (audio) {
       audio.addEventListener('timeupdate', handleTimeUpdate);
       audio.addEventListener('loadedmetadata', handleLoadedMetadata);
-      audio.addEventListener('ended', () => setIsPlaying(false));
+      audio.addEventListener('ended', onEnded);
       
       // Cleanup function
       return () => {
-        audio.pause(); // Stop playback on unmount
+        // The browser will stop playback automatically when the component unmounts.
+        // Explicitly calling pause() here can cause a harmless warning if play() was just called.
         audio.removeEventListener('timeupdate', handleTimeUpdate);
         audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
-        audio.removeEventListener('ended', () => setIsPlaying(false));
+        audio.removeEventListener('ended', onEnded);
       };
     }
-  }, []);
+  }, [handleTimeUpdate, handleLoadedMetadata]);
   
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
