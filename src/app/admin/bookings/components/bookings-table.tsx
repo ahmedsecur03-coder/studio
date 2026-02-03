@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/table"
 import { useTranslation } from "@/hooks/use-translation"
 import type { Booking } from "@/lib/types"
-import { useCollection, WithId, updateDocumentNonBlocking } from "@/firebase"
+import { useCollection, WithId, updateDocumentNonBlocking, useUser } from "@/firebase"
 import { useFirestore, useMemoFirebase } from "@/firebase/provider"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
@@ -31,13 +31,14 @@ const bookingStatuses: Booking['status'][] = ['Pending', 'Contacted', 'Completed
 export function BookingsTable() {
   const {t, lang} = useTranslation();
   const [sorting, setSorting] = React.useState<SortingState>([])
+  const { user } = useUser();
 
   const firestore = useFirestore();
   
   const bookingsQuery = useMemoFirebase(() => {
-    if(!firestore) return null;
+    if(!firestore || !user || user.email !== 'admin@gmail.com') return null;
     return query(collection(firestore, 'bookings'), orderBy('createdAt', 'desc'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: bookings, isLoading } = useCollection<Booking>(bookingsQuery);
 
