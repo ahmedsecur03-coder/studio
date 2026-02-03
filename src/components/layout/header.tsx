@@ -1,8 +1,9 @@
 "use client";
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Menu } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Menu, LogOut } from 'lucide-react';
+import { useAuth, useUser } from '@/firebase';
 
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -10,27 +11,43 @@ import Logo from '@/components/logo';
 import { LangSwitcher } from '@/components/lang-switcher';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import React from 'react';
 
 export function Header() {
   const { t } = useTranslation();
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const [isSheetOpen, setSheetOpen] = React.useState(false);
+  
+  const handleLogout = () => {
+    auth.signOut();
+    router.push('/');
+  };
 
-  const navLinks = [
+  const baseNavLinks = [
     { href: '/', label: t('nav.home') },
     { href: '/portfolio', label: t('nav.portfolio') },
     { href: '/about', label: t('nav.about') },
     { href: '/contact', label: t('nav.contact') },
-    { href: '/admin', label: t('nav.admin') },
   ];
+
+  const isAdminUser = !isUserLoading && user && user.email === 'admin@gmail.com';
+
+  const navLinks = isAdminUser ? [...baseNavLinks, { href: '/admin', label: t('nav.admin') }] : baseNavLinks;
+  
+  const closeSheet = () => setSheetOpen(false);
 
   const renderNavLinks = (isMobile = false) =>
     navLinks.map((link) => (
       <Link
         key={link.href}
         href={link.href}
+        onClick={isMobile ? closeSheet : undefined}
         className={cn(
           "transition-colors hover:text-primary",
-          pathname === link.href ? "text-primary font-semibold" : "text-muted-foreground",
+          pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href)) ? "text-primary font-semibold" : "text-muted-foreground",
           isMobile && "py-2 text-lg"
         )}
       >
@@ -49,7 +66,20 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-2">
           <LangSwitcher />
-          <Sheet>
+          {!isUserLoading && (
+            <>
+              {isAdminUser ? (
+                <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Logout">
+                  <LogOut className="h-[1.2rem] w-[1.2rem]" />
+                </Button>
+              ) : (
+                <div className="hidden md:block">
+                  {!pathname.startsWith('/login') && <Button asChild variant="outline" size="sm"><Link href="/login">Login</Link></Button>}
+                </div>
+              )}
+            </>
+          )}
+          <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
                 <Menu />
@@ -59,6 +89,17 @@ export function Header() {
             <SheetContent>
               <div className="mt-8 flex flex-col items-center space-y-6">
                 {renderNavLinks(true)}
+                <div className="pt-4">
+                  {!isUserLoading && (
+                    <>
+                      {isAdminUser ? (
+                        <Button onClick={() => { handleLogout(); closeSheet(); }} variant="outline" size="lg">Logout</Button>
+                      ) : (
+                        !pathname.startsWith('/login') && <Button asChild variant="outline" size="lg"><Link href="/login" onClick={closeSheet}>Login</Link></Button>
+                      )}
+                    </>
+                  )}
+                 </div>
               </div>
             </SheetContent>
           </Sheet>

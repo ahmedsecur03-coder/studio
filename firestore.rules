@@ -4,9 +4,8 @@
  * Core Philosophy:
  * The primary goal is to make all portfolio content (audio files, categories, and scripts)
  * publicly readable by any visitor, including those who are not signed in. All write
- * operations (creating, updating, or deleting content) are denied by default, as the
- * application's data model does not specify a clear administrative or ownership role.
- * This creates a secure, read-only state, preventing any unauthorized modification.
+ * operations (creating, updating, or deleting content) are restricted to a designated
+ * administrator identified by a specific email address.
  *
  * Data Structure:
  * The data is organized into three distinct, top-level collections:
@@ -19,11 +18,9 @@
  * Key Security Decisions:
  * - Public Read Access: All collections are configured to allow public `get` and `list`
  *   operations to ensure the portfolio is viewable by everyone.
- * - Write Access Denied: All write operations (`create`, `update`, `delete`) are
- *   explicitly set to `false`. This is the most secure posture given the absence of a
- *   defined admin role or ownership field (e.g., 'ownerId') on the data entities.
- *   TODO comments are included to guide the developer on implementing admin-only controls
- *   when that role is defined.
+ * - Admin-Only Write Access: All write operations (`create`, `update`, `delete`) are
+ *   restricted to the authenticated user with the email 'admin@gmail.com'. This is
+ *   enforced by the `isAdmin()` helper function.
  * - No Data Shape Validation: In line with the prototyping philosophy, these rules do not
  *   validate the schema of the data being written. The focus is strictly on authorization.
  */
@@ -35,10 +32,12 @@ service cloud.firestore {
     // Helper Functions
     // ------------------------------------------------------------------------
 
-    // Returns true if the user is authenticated.
-    // function isSignedIn() {
-    //   return request.auth != null;
-    // }
+    /**
+     * Returns true if the user is the designated administrator.
+     */
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@gmail.com';
+    }
 
 
     // ------------------------------------------------------------------------
@@ -49,45 +48,39 @@ service cloud.firestore {
      * @description Manages access to audio file metadata.
      * @path /audio_files/{audioFileId}
      * @allow (get) Any user, signed-in or anonymous, can read an audio file's details.
-     * @deny (create) A user attempts to upload a new audio file document.
+     * @allow (write) Only the administrator can create, update, or delete audio files.
      * @principle Publicly readable data with writes restricted to an administrator.
      */
     match /audio_files/{audioFileId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false; // TODO: Implement admin-only creation. Ex: `if isAdmin();`
-      allow update: if false; // TODO: Implement admin-only updates. Ex: `if isAdmin();`
-      allow delete: if false; // TODO: Implement admin-only deletion. Ex: `if isAdmin();`
+      allow write: if isAdmin();
     }
 
     /**
      * @description Manages access to audio file categories.
      * @path /categories/{categoryId}
      * @allow (list) Any user, signed-in or anonymous, can list all available categories.
-     * @deny (update) A user attempts to rename a category.
+     * @allow (write) Only the administrator can create, update, or delete categories.
      * @principle Publicly readable data with writes restricted to an administrator.
      */
     match /categories/{categoryId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false; // TODO: Implement admin-only creation. Ex: `if isAdmin();`
-      allow update: if false; // TODO: Implement admin-only updates. Ex: `if isAdmin();`
-      allow delete: if false; // TODO: Implement admin-only deletion. Ex: `if isAdmin();`
+      allow write: if isAdmin();
     }
 
     /**
      * @description Manages access to AI-generated scripts for audio files.
      * @path /ai_generated_scripts/{aiGeneratedScriptId}
      * @allow (get) Any user, signed-in or anonymous, can read a script.
-     * @deny (create) A user attempts to add a new script document.
+     * @allow (write) Only the administrator can create, update, or delete scripts.
      * @principle Publicly readable data with writes restricted to an administrator.
      */
     match /ai_generated_scripts/{aiGeneratedScriptId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false; // TODO: Implement admin-only creation. Ex: `if isAdmin();`
-      allow update: if false; // TODO: Implement admin-only updates. Ex: `if isAdmin();`
-      allow delete: if false; // TODO: Implement admin-only deletion. Ex: `if isAdmin();`
+      allow write: if isAdmin();
     }
   }
 }
