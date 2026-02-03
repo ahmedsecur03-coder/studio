@@ -109,7 +109,7 @@ export function AdminSidebar() {
               ) : (
                  <SidebarMenuItem>
                     <Link href="/login" className="w-full">
-                        <SidebarMenuButton tooltip={{ children: t('nav.login'), className: "dark:bg-sidebar-accent" }}>
+                        <SidebarMenuButton tooltip={{ children: t('nav.login'), className: "dark:bg-sidebar-accent" }} isActive={pathname.startsWith('/login')}>
                             <LogIn/>
                             <span>{t('nav.login')}</span>
                         </SidebarMenuButton>

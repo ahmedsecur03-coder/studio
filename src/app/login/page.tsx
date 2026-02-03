@@ -119,7 +119,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="container flex min-h-[calc(100vh-145px)] items-center justify-center py-12">
+    <div className="container flex min-h-screen items-center justify-center py-12">
       <Card className="mx-auto w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl">{t('login.title')}</CardTitle>
