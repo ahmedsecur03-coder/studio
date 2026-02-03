@@ -157,6 +157,27 @@ const SidebarProvider = React.forwardRef<
 )
 SidebarProvider.displayName = "SidebarProvider"
 
+
+type SidebarComponentProps = {
+  side: "left" | "right"
+}
+
+const SidebarComponentContext =
+  React.createContext<SidebarComponentProps | null>(null)
+
+function useSidebarComponent() {
+  const context = React.useContext(SidebarComponentContext)
+
+  if (!context) {
+    throw new Error(
+      "useSidebarComponent must be used within a <SidebarComponent />"
+    )
+  }
+
+  return context
+}
+
+
 const Sidebar = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> & {
@@ -177,19 +198,22 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const componentContext = React.useMemo(() => ({ side }), [side])
 
     if (collapsible === "none") {
       return (
-        <div
-          className={cn(
-            "flex h-full w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground",
-            className
-          )}
-          ref={ref}
-          {...props}
-        >
-          {children}
-        </div>
+        <SidebarComponentContext.Provider value={componentContext}>
+          <div
+            className={cn(
+              "flex h-full w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground",
+              className
+            )}
+            ref={ref}
+            {...props}
+          >
+            {children}
+          </div>
+        </SidebarComponentContext.Provider>
       )
     }
 
@@ -207,7 +231,9 @@ const Sidebar = React.forwardRef<
             }
             side={side}
           >
-            <div className="flex h-full w-full flex-col">{children}</div>
+            <SidebarComponentContext.Provider value={componentContext}>
+              <div className="flex h-full w-full flex-col">{children}</div>
+            </SidebarComponentContext.Provider>
           </SheetContent>
         </Sheet>
       )
@@ -247,12 +273,14 @@ const Sidebar = React.forwardRef<
           )}
           {...props}
         >
-          <div
-            data-sidebar="sidebar"
-            className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
-          >
-            {children}
-          </div>
+          <SidebarComponentContext.Provider value={componentContext}>
+            <div
+              data-sidebar="sidebar"
+              className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
+            >
+              {children}
+            </div>
+          </SidebarComponentContext.Provider>
         </div>
       </div>
     )
@@ -556,6 +584,7 @@ const SidebarMenuButton = React.forwardRef<
   ) => {
     const Comp = asChild ? Slot : "button"
     const { isMobile, state } = useSidebar()
+    const { side } = useSidebarComponent()
 
     const button = (
       <Comp
@@ -577,12 +606,14 @@ const SidebarMenuButton = React.forwardRef<
         children: tooltip,
       }
     }
+    
+    const tooltipSide = side === 'left' ? 'right' : 'left'
 
     return (
       <Tooltip>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent
-          side="right"
+          side={tooltipSide}
           align="center"
           hidden={state !== "collapsed" || isMobile}
           {...tooltip}

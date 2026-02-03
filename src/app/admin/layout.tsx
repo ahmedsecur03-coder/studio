@@ -6,6 +6,8 @@ import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation";
+import { cn } from "@/lib/utils";
 
 export default function AdminLayout({
   children,
@@ -14,6 +16,7 @@ export default function AdminLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { lang } = useTranslation();
 
   useEffect(() => {
     if (!isUserLoading) {
@@ -33,7 +36,10 @@ export default function AdminLayout({
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen bg-background text-foreground">
+      <div className={cn(
+          "flex min-h-screen bg-background text-foreground",
+          lang === 'ar' && 'flex-row-reverse'
+        )}>
         <AdminSidebar />
         <SidebarInset>
             <div className="p-4 sm:p-6 lg:p-8">

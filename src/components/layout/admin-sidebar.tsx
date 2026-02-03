@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
 
   const menuItems = [
     {
@@ -49,7 +49,7 @@ export function AdminSidebar() {
   ];
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={lang === 'ar' ? 'right' : 'left'}>
       <SidebarHeader>
         <Link href="/">
           <Logo />
