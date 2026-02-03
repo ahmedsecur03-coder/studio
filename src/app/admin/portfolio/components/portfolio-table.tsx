@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -82,11 +83,11 @@ export function PortfolioTable() {
     },
     {
       id: "actions",
-      header: () => <div className="text-right">{t('admin.portfolio.table.actions')}</div>,
+      header: () => <div className="text-end">{t('admin.portfolio.table.actions')}</div>,
       cell: ({ row }) => {
         const work = row.original
         return (
-          <div className="text-right">
+          <div className="text-end">
             <Button variant="ghost" size="icon" onClick={() => handleEdit(work)}>
               <Pencil className="h-4 w-4" />
             </Button>
