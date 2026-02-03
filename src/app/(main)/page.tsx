@@ -58,10 +58,10 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="w-full py-24 text-center sm:py-32">
         <div className="container">
-          <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary md:text-6xl">
+          <h1 className="font-headline text-5xl font-extrabold tracking-tight text-primary md:text-7xl">
             {t('home.hero.title')}
           </h1>
-          <h2 className="mt-4 text-xl font-medium text-foreground md:text-2xl">
+          <h2 className="mt-4 text-2xl font-medium text-foreground md:text-3xl">
             {t('home.hero.subtitle')}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
