@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/hooks/use-translation"
 import type { AudioWork, Category } from "@/lib/types"
-import { Pencil, Trash2, Bot } from "lucide-react"
+import { Pencil, Trash2, Bot, Loader2 } from "lucide-react"
 import { useCollection, WithId, deleteDocumentNonBlocking } from "@/firebase"
 import { useFirestore, useMemoFirebase } from "@/firebase/provider"
 import { collection } from "firebase/firestore"
@@ -161,7 +161,9 @@ export function PortfolioTable() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  Loading...
+                  <div className="flex items-center justify-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
                 </TableCell>
               </TableRow>
             ) : table.getRowModel().rows?.length ? (

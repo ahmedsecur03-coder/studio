@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -10,6 +11,7 @@ import {
   getSortedRowModel,
 } from "@tanstack/react-table"
 import { doc, orderBy, query, collection } from "firebase/firestore"
+import { Loader2 } from "lucide-react"
 
 import {
   Table,
@@ -140,7 +142,9 @@ export function BookingsTable() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  Loading...
+                  <div className="flex items-center justify-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
                 </TableCell>
               </TableRow>
             ) : table.getRowModel().rows?.length ? (
