@@ -5,13 +5,25 @@ import Link from "next/link";
 import { useTranslation } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { audioWorks } from "@/lib/data";
 import { PortfolioCard } from "@/components/portfolio-card";
+import { useCollection, WithId } from "@/firebase";
+import { AudioWork } from "@/lib/types";
+import { collection } from "firebase/firestore";
+import { useFirestore, useMemoFirebase } from "@/firebase/provider";
 
 export default function HomePage() {
   const { t } = useTranslation();
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-background');
-  const featuredWorks = audioWorks.slice(0, 3);
+  const firestore = useFirestore();
+
+  const audioWorksQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'audio_files');
+  }, [firestore]);
+
+  const { data: audioWorks, isLoading } = useCollection<AudioWork>(audioWorksQuery);
+
+  const featuredWorks = audioWorks?.slice(0, 3) || [];
 
   return (
     <div>
@@ -53,11 +65,19 @@ export default function HomePage() {
           <h2 className="mb-10 text-center font-headline text-3xl font-bold md:text-4xl">
             {t('home.featured.title')}
           </h2>
-          <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
-            {featuredWorks.map((work) => (
-              <PortfolioCard key={work.id} work={work} />
-            ))}
-          </div>
+          {isLoading ? (
+             <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+                <div className="h-64 w-full animate-pulse rounded-lg bg-muted-foreground/20"></div>
+                <div className="h-64 w-full animate-pulse rounded-lg bg-muted-foreground/20"></div>
+                <div className="h-64 w-full animate-pulse rounded-lg bg-muted-foreground/20"></div>
+            </div>
+          ) : (
+            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+              {featuredWorks.map((work) => (
+                <PortfolioCard key={work.id} work={work as WithId<AudioWork>} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

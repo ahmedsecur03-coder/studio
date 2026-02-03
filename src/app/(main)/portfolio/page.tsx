@@ -2,22 +2,34 @@
 
 import { useState } from "react";
 import { useTranslation } from "@/hooks/use-translation";
-import { audioWorks } from "@/lib/data";
-import type { AudioCategory } from "@/lib/types";
+import type { AudioCategory, AudioWork } from "@/lib/types";
 import { PortfolioCard } from "@/components/portfolio-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useCollection, WithId } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { useFirestore, useMemoFirebase } from "@/firebase/provider";
+
 
 const categories: (AudioCategory | 'All')[] = ['All', 'Commercial', 'Documentary', 'Storytelling', 'Religious', 'Khaleeji', 'Corporate'];
 
 export default function PortfolioPage() {
   const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<AudioCategory | 'All'>('All');
+  const firestore = useFirestore();
 
-  const filteredWorks = activeFilter === 'All'
-    ? audioWorks
-    : audioWorks.filter(work => work.category === activeFilter);
+  const audioWorksQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    const baseQuery = collection(firestore, 'audio_files');
+    if (activeFilter === 'All') {
+      return baseQuery;
+    }
+    return query(baseQuery, where('category', '==', activeFilter));
+  }, [firestore, activeFilter]);
   
+  const { data: filteredWorks, isLoading } = useCollection<AudioWork>(audioWorksQuery);
+
+
   const getFilterLabel = (category: AudioCategory | 'All') => {
     if (category === 'All') return t('portfolio.filter.all');
     return t(`portfolio.filter.${category.toLowerCase()}` as any);
@@ -42,11 +54,19 @@ export default function PortfolioPage() {
         ))}
       </div>
       
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-        {filteredWorks.map(work => (
-          <PortfolioCard key={work.id} work={work} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+          {[...Array(6)].map((_, i) => (
+             <div key={i} className="h-64 w-full animate-pulse rounded-lg bg-muted-foreground/20"></div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+          {filteredWorks?.map(work => (
+            <PortfolioCard key={work.id} work={work as WithId<AudioWork>} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
