@@ -1,22 +1,3 @@
 {
-  "placeholderImages": [
-    {
-      "id": "hero-background",
-      "description": "Abstract sound waves background",
-      "imageUrl": "https://images.unsplash.com/photo-1713096640216-933bae247e92?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGF1ZGlvfGVufDB8fHx8MTc3MDA1NTU0M3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "abstract audio"
-    },
-    {
-      "id": "about-artist",
-      "description": "Portrait of a voice over artist",
-      "imageUrl": "https://images.unsplash.com/photo-1607031542107-f6f46b5d54e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzAwNzk1MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "man portrait"
-    },
-    {
-      "id": "contact-background",
-      "description": "Microphone in a studio",
-      "imageUrl": "https://images.unsplash.com/photo-1615821430614-3d7d2685e2f2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWljcm9waG9uZSUyMHN0dWRpb3xlbnwwfHx8fDE3NzAwNTE1OTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "microphone studio"
-    }
-  ]
+  "placeholderImages": []
 }

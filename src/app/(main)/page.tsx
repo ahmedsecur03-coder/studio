@@ -1,13 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { PortfolioCard } from "@/components/portfolio-card";
 import { useCollection, WithId, useUser } from "@/firebase";
 import { AudioWork, Category } from "@/lib/types";
@@ -16,7 +14,6 @@ import { useFirestore, useMemoFirebase } from "@/firebase/provider";
 
 export default function HomePage() {
   const { t, lang } = useTranslation();
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-background');
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
@@ -59,34 +56,20 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative h-[60vh] min-h-[400px] w-full">
-        {heroImage && (
-          <Image
-            src={heroImage.imageUrl}
-            alt={heroImage.description}
-            data-ai-hint={heroImage.imageHint}
-            fill
-            className="object-cover"
-            priority
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-transparent to-transparent" />
-        <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
-          <div className="container">
-            <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary md:text-6xl">
-              {t('home.hero.title')}
-            </h1>
-            <h2 className="mt-4 text-xl font-medium text-foreground md:text-2xl">
-              {t('home.hero.subtitle')}
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-              {t('home.hero.description')}
-            </p>
-            <Button asChild size="lg" className="mt-8">
-              <Link href="/portfolio">{t('home.hero.cta')}</Link>
-            </Button>
-          </div>
+      <section className="w-full py-24 text-center sm:py-32">
+        <div className="container">
+          <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary md:text-6xl">
+            {t('home.hero.title')}
+          </h1>
+          <h2 className="mt-4 text-xl font-medium text-foreground md:text-2xl">
+            {t('home.hero.subtitle')}
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
+            {t('home.hero.description')}
+          </p>
+          <Button asChild size="lg" className="mt-8">
+            <Link href="/portfolio">{t('home.hero.cta')}</Link>
+          </Button>
         </div>
       </section>
 
