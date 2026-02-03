@@ -76,10 +76,10 @@ export function BookingsTable() {
     },
     {
       accessorKey: "status",
-      header: () => <div className="text-end">{t('admin.bookings.table.status')}</div>,
+      header: () => <div className="text-start">{t('admin.bookings.table.status')}</div>,
       cell: ({ row }) => {
         return (
-          <div className="flex justify-end">
+          <div className="flex justify-start">
             <Select
                 defaultValue={row.original.status}
                 onValueChange={(newStatus: Booking['status']) => handleStatusChange(row.original.id, newStatus)}

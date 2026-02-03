@@ -79,11 +79,11 @@ export function CategoriesTable() {
     },
     {
       id: "actions",
-      header: () => <div className="text-end">{t('admin.categories.table.actions')}</div>,
+      header: () => <div className="text-start">{t('admin.categories.table.actions')}</div>,
       cell: ({ row }) => {
         const category = row.original
         return (
-          <div className="text-end">
+          <div className="flex items-center justify-start">
             <Button variant="ghost" size="icon" onClick={() => handleEdit(category)}>
               <Pencil className="h-4 w-4" />
             </Button>

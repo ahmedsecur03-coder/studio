@@ -102,11 +102,11 @@ export function PortfolioTable() {
     },
     {
       id: "actions",
-      header: () => <div className="text-end">{t('admin.portfolio.table.actions')}</div>,
+      header: () => <div className="text-start">{t('admin.portfolio.table.actions')}</div>,
       cell: ({ row }) => {
         const work = row.original
         return (
-          <div className="text-end">
+          <div className="flex items-center justify-start">
             {work.aiGeneratedScriptId && (
                 <Button variant="ghost" size="icon" title={t('admin.portfolio.view_ai_script')} onClick={() => handleViewScript(work.aiGeneratedScriptId!)}>
                     <Bot className="h-4 w-4" />
