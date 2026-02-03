@@ -26,10 +26,10 @@ import {
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useTranslation } from "@/hooks/use-translation";
 import { useToast } from "@/hooks/use-toast";
-import type { AudioWork, AudioCategory } from "@/lib/types";
-import { useFirestore, useStorage } from "@/firebase/provider";
+import type { AudioWork, Category } from "@/lib/types";
+import { useFirestore, useStorage, useMemoFirebase } from "@/firebase/provider";
 import { collection, doc } from "firebase/firestore";
-import { addDocumentNonBlocking, setDocumentNonBlocking, WithId } from "@/firebase";
+import { addDocumentNonBlocking, setDocumentNonBlocking, WithId, useCollection } from "@/firebase";
 import { Loader2 } from "lucide-react";
 import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
 
@@ -39,7 +39,7 @@ const formSchema = z.object({
   title_ar: z.string().min(1, "Title is required"),
   description_en: z.string().min(1, "Description is required"),
   description_ar: z.string().min(1, "Description is required"),
-  category: z.enum(['Commercial', 'Documentary', 'Storytelling', 'Religious', 'Khaleeji', 'Corporate']),
+  category: z.string().min(1, "Category is required"),
   language: z.enum(['Arabic', 'English', 'Both']),
   style: z.string().min(1, "Style is required"),
   audioFile: z.any().optional(),
@@ -57,15 +57,21 @@ interface PortfolioFormDialogProps {
 }
 
 const generateWaveform = () => Array.from({ length: 100 }, () => Math.random());
-const categories: AudioCategory[] = ['Commercial', 'Documentary', 'Storytelling', 'Religious', 'Khaleeji', 'Corporate'];
 const languages = ['Arabic', 'English', 'Both'];
 
 export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: PortfolioFormDialogProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const firestore = useFirestore();
   const storage = useStorage();
+
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
+  const { data: categories } = useCollection<Category>(categoriesQuery);
+
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -74,7 +80,7 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
       title_ar: '',
       description_en: '',
       description_ar: '',
-      category: 'Commercial',
+      category: '',
       language: 'Arabic',
       style: '',
       originalScript_en: '',
@@ -96,9 +102,19 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
         originalScript_ar: work.originalScript?.ar ?? '',
       });
     } else {
-      form.reset();
+      form.reset({
+        title_en: '',
+        title_ar: '',
+        description_en: '',
+        description_ar: '',
+        category: categories?.[0]?.id || '',
+        language: 'Arabic',
+        style: '',
+        originalScript_en: '',
+        originalScript_ar: '',
+      });
     }
-  }, [work, form, isOpen]);
+  }, [work, form, isOpen, categories]);
 
 
   const onSubmit = async (values: FormValues) => {
@@ -282,9 +298,9 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {categories.map(cat => (
-                          <SelectItem key={cat} value={cat}>
-                            {t(`portfolio.filter.${cat.toLowerCase()}` as any)}
+                        {categories?.map(cat => (
+                          <SelectItem key={cat.id} value={cat.id!}>
+                            {cat.name[lang]}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -2,20 +2,17 @@
 
 import { useState } from "react";
 import { useTranslation } from "@/hooks/use-translation";
-import type { AudioCategory, AudioWork } from "@/lib/types";
+import type { AudioWork, Category } from "@/lib/types";
 import { PortfolioCard } from "@/components/portfolio-card";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useCollection, WithId } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import { useFirestore, useMemoFirebase } from "@/firebase/provider";
 
 
-const categories: (AudioCategory | 'All')[] = ['All', 'Commercial', 'Documentary', 'Storytelling', 'Religious', 'Khaleeji', 'Corporate'];
-
 export default function PortfolioPage() {
-  const { t } = useTranslation();
-  const [activeFilter, setActiveFilter] = useState<AudioCategory | 'All'>('All');
+  const { t, lang } = useTranslation();
+  const [activeFilter, setActiveFilter] = useState<string>('All');
   const firestore = useFirestore();
 
   const audioWorksQuery = useMemoFirebase(() => {
@@ -27,13 +24,15 @@ export default function PortfolioPage() {
     return query(baseQuery, where('category', '==', activeFilter));
   }, [firestore, activeFilter]);
   
-  const { data: filteredWorks, isLoading } = useCollection<AudioWork>(audioWorksQuery);
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
 
+  const { data: filteredWorks, isLoading: isLoadingWorks } = useCollection<AudioWork>(audioWorksQuery);
+  const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
 
-  const getFilterLabel = (category: AudioCategory | 'All') => {
-    if (category === 'All') return t('portfolio.filter.all');
-    return t(`portfolio.filter.${category.toLowerCase()}` as any);
-  }
+  const isLoading = isLoadingWorks || isLoadingCategories;
 
   return (
     <div className="container py-12 md:py-16">
@@ -42,14 +41,21 @@ export default function PortfolioPage() {
       </h1>
       
       <div className="my-8 flex flex-wrap items-center justify-center gap-2">
-        {categories.map(category => (
-          <Button
-            key={category}
-            variant={activeFilter === category ? "default" : "outline"}
-            onClick={() => setActiveFilter(category)}
+        <Button
+            variant={activeFilter === 'All' ? "default" : "outline"}
+            onClick={() => setActiveFilter('All')}
             className="rounded-full"
           >
-            {getFilterLabel(category)}
+            {t('portfolio.filter.all')}
+        </Button>
+        {categories?.map(category => (
+          <Button
+            key={category.id}
+            variant={activeFilter === category.id ? "default" : "outline"}
+            onClick={() => setActiveFilter(category.id!)}
+            className="rounded-full"
+          >
+            {category.name[lang]}
           </Button>
         ))}
       </div>
@@ -62,9 +68,12 @@ export default function PortfolioPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {filteredWorks?.map(work => (
-            <PortfolioCard key={work.id} work={work as WithId<AudioWork>} />
-          ))}
+          {filteredWorks?.map(work => {
+             const category = categories?.find(c => c.id === work.category);
+             return (
+                <PortfolioCard key={work.id} work={work as WithId<AudioWork>} categoryName={category?.name[lang]}/>
+             )
+          })}
         </div>
       )}
     </div>

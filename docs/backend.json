@@ -40,15 +40,7 @@
         },
         "category": {
           "type": "string",
-          "description": "The category of the audio work.",
-          "enum": [
-            "Commercial",
-            "Documentary",
-            "Storytelling",
-            "Religious",
-            "Khaleeji",
-            "Corporate"
-          ]
+          "description": "The category of the audio work. This is a reference to a document ID in the /categories collection."
         },
         "language": {
           "type": "string",
@@ -108,21 +100,40 @@
       "type": "object",
       "description": "Represents a category for audio files.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the category."
-        },
         "name": {
-          "type": "string",
-          "description": "The name of the category (e.g., Commercial, Documentary)."
+          "type": "object",
+          "description": "The name of the category in multiple languages.",
+          "properties": {
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "en",
+            "ar"
+          ]
         },
         "description": {
-          "type": "string",
-          "description": "A description of the category."
+          "type": "object",
+          "description": "A description of the category in multiple languages.",
+          "properties": {
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "en",
+            "ar"
+          ]
         }
       },
       "required": [
-        "id",
         "name",
         "description"
       ]
@@ -190,11 +201,11 @@
           "schema": {
             "$ref": "#/backend/entities/Category"
           },
-          "description": "Stores audio file categories, such as 'Commercial' or 'Documentary'.",
+          "description": "Stores audio file categories, such as 'Commercial' or 'Documentary'. The document ID serves as the unique slug for the category.",
           "params": [
             {
               "name": "categoryId",
-              "description": "Unique identifier for the category."
+              "description": "Unique identifier (slug) for the category."
             }
           ]
         }

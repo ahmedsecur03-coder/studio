@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/hooks/use-translation"
-import type { AudioWork } from "@/lib/types"
+import type { AudioWork, Category } from "@/lib/types"
 import { Pencil, Trash2 } from "lucide-react"
 import { useCollection, WithId, deleteDocumentNonBlocking } from "@/firebase"
 import { useFirestore, useMemoFirebase } from "@/firebase/provider"
@@ -44,7 +44,15 @@ export function PortfolioTable() {
     return collection(firestore, 'audio_files');
   }, [firestore]);
 
-  const { data: audioWorks, isLoading } = useCollection<AudioWork>(audioWorksQuery);
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
+
+  const { data: audioWorks, isLoading: isLoadingWorks } = useCollection<AudioWork>(audioWorksQuery);
+  const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
+
+  const isLoading = isLoadingWorks || isLoadingCategories;
 
   const handleEdit = (work: WithId<AudioWork>) => {
     setSelectedWork(work);
@@ -75,7 +83,10 @@ export function PortfolioTable() {
     {
       accessorKey: "category",
       header: t('admin.portfolio.table.category'),
-      cell: ({ row }) => <div>{t(`portfolio.filter.${row.original.category.toLowerCase()}` as any)}</div>,
+      cell: ({ row }) => {
+        const category = categories?.find(c => c.id === row.original.category);
+        return <div>{category ? category.name[lang] : row.original.category}</div>;
+      },
     },
     {
       accessorKey: "language",

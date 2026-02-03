@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { PortfolioCard } from "@/components/portfolio-card";
 import { useCollection, WithId } from "@/firebase";
-import { AudioWork } from "@/lib/types";
+import { AudioWork, Category } from "@/lib/types";
 import { collection } from "firebase/firestore";
 import { useFirestore, useMemoFirebase } from "@/firebase/provider";
 
 export default function HomePage() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-background');
   const firestore = useFirestore();
 
@@ -21,7 +21,15 @@ export default function HomePage() {
     return collection(firestore, 'audio_files');
   }, [firestore]);
 
-  const { data: audioWorks, isLoading } = useCollection<AudioWork>(audioWorksQuery);
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'categories');
+  }, [firestore]);
+
+  const { data: audioWorks, isLoading: isLoadingWorks } = useCollection<AudioWork>(audioWorksQuery);
+  const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
+
+  const isLoading = isLoadingWorks || isLoadingCategories;
 
   const featuredWorks = audioWorks?.slice(0, 3) || [];
 
@@ -73,9 +81,12 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
-              {featuredWorks.map((work) => (
-                <PortfolioCard key={work.id} work={work as WithId<AudioWork>} />
-              ))}
+              {featuredWorks.map((work) => {
+                const category = categories?.find(c => c.id === work.category);
+                return (
+                  <PortfolioCard key={work.id} work={work as WithId<AudioWork>} categoryName={category?.name[lang]} />
+                )
+              })}
             </div>
           )}
         </div>

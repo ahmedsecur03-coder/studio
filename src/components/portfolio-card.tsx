@@ -11,20 +11,22 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AudioPlayer } from "@/components/audio-player";
+import { WithId } from "@/firebase";
 
 interface PortfolioCardProps {
-  work: AudioWork;
+  work: WithId<AudioWork>;
+  categoryName?: string;
 }
 
-export function PortfolioCard({ work }: PortfolioCardProps) {
-  const { lang, t } = useTranslation();
+export function PortfolioCard({ work, categoryName }: PortfolioCardProps) {
+  const { lang } = useTranslation();
 
   return (
     <Card className="flex flex-col">
       <CardHeader>
         <div className="flex justify-between items-start gap-2">
            <CardTitle className="text-xl">{work.title[lang]}</CardTitle>
-           <Badge variant="secondary">{t(`portfolio.filter.${work.category.toLowerCase()}` as any)}</Badge>
+           <Badge variant="secondary">{categoryName || work.category}</Badge>
         </div>
         <CardDescription className="pt-2">{work.description[lang]}</CardDescription>
       </CardHeader>
