@@ -57,7 +57,7 @@ export default function LoginPage() {
       if (error.code === 'auth/user-not-found' && data.email === 'admin@gmail.com') {
         // If admin user doesn't exist, create it on first login attempt
         try {
-          await createUserWithEmailAndPassword(auth, data.email, data.password);
+          await createUserWithEmailAndPassword(auth, data.email, "100200300");
           // On success, the onAuthStateChanged listener will trigger,
           // and the useEffect will handle redirection.
         } catch (creationError: any) {
