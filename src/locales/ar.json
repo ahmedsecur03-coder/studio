@@ -1,3 +1,4 @@
+
 {
   "nav.home": "الرئيسية",
   "nav.portfolio": "معرض الأعمال",
@@ -69,6 +70,8 @@
   "admin.portfolio.delete_confirm_message": "لا يمكن التراجع عن هذا الإجراء. سيؤدي هذا إلى حذف العمل بشكل دائم.",
   "admin.portfolio.delete_confirm_cancel": "إلغاء",
   "admin.portfolio.delete_confirm_delete": "حذف",
+  "admin.portfolio.view_ai_script": "عرض النص المولّد",
+  "admin.portfolio.view_script_title": "النص المولّد بالذكاء الاصطناعي",
   "admin.categories.title": "إدارة الفئات",
   "admin.categories.add_new": "إضافة فئة جديدة",
   "admin.categories.table.name": "الاسم",

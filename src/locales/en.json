@@ -1,3 +1,4 @@
+
 {
   "nav.home": "Home",
   "nav.portfolio": "Portfolio",
@@ -69,6 +70,8 @@
   "admin.portfolio.delete_confirm_message": "This action cannot be undone. This will permanently delete the work.",
   "admin.portfolio.delete_confirm_cancel": "Cancel",
   "admin.portfolio.delete_confirm_delete": "Delete",
+  "admin.portfolio.view_ai_script": "View AI Script",
+  "admin.portfolio.view_script_title": "AI-Generated Script",
   "admin.categories.title": "Manage Categories",
   "admin.categories.add_new": "Add New Category",
   "admin.categories.table.name": "Name",

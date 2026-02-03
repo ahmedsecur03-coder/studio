@@ -23,12 +23,13 @@ import {
 import { Button } from "@/components/ui/button"
 import { useTranslation } from "@/hooks/use-translation"
 import type { AudioWork, Category } from "@/lib/types"
-import { Pencil, Trash2 } from "lucide-react"
+import { Pencil, Trash2, Bot } from "lucide-react"
 import { useCollection, WithId, deleteDocumentNonBlocking } from "@/firebase"
 import { useFirestore, useMemoFirebase } from "@/firebase/provider"
 import { collection } from "firebase/firestore"
 import { PortfolioFormDialog } from "./portfolio-form-dialog"
 import { DeleteConfirmationDialog } from "./delete-confirmation-dialog"
+import { ViewScriptDialog } from "./view-script-dialog"
 
 export function PortfolioTable() {
   const {t, lang} = useTranslation();
@@ -36,6 +37,8 @@ export function PortfolioTable() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [selectedWork, setSelectedWork] = React.useState<WithId<AudioWork> | null>(null);
+  const [scriptDialogOpen, setScriptDialogOpen] = React.useState(false);
+  const [selectedScriptId, setSelectedScriptId] = React.useState<string | null>(null);
 
   const firestore = useFirestore();
   
@@ -73,6 +76,11 @@ export function PortfolioTable() {
     }
   };
 
+  const handleViewScript = (scriptId: string) => {
+    setSelectedScriptId(scriptId);
+    setScriptDialogOpen(true);
+  };
+
 
   const columns: ColumnDef<WithId<AudioWork>>[] = [
     {
@@ -99,6 +107,11 @@ export function PortfolioTable() {
         const work = row.original
         return (
           <div className="text-end">
+            {work.aiGeneratedScriptId && (
+                <Button variant="ghost" size="icon" title={t('admin.portfolio.view_ai_script')} onClick={() => handleViewScript(work.aiGeneratedScriptId!)}>
+                    <Bot className="h-4 w-4" />
+                </Button>
+            )}
             <Button variant="ghost" size="icon" onClick={() => handleEdit(work)}>
               <Pencil className="h-4 w-4" />
             </Button>
@@ -186,6 +199,11 @@ export function PortfolioTable() {
         onConfirm={confirmDelete}
         title={t("admin.portfolio.delete_confirm_title")}
         description={t("admin.portfolio.delete_confirm_message")}
+      />
+       <ViewScriptDialog 
+        isOpen={scriptDialogOpen}
+        setIsOpen={setScriptDialogOpen}
+        scriptId={selectedScriptId}
       />
     </>
   )
