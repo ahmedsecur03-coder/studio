@@ -53,43 +53,60 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     if (!auth) return;
     setIsSubmitting(true);
+
+    // Special case for admin login, we don't try to create it with a user-provided password
+    if (data.email === 'admin@gmail.com') {
+      try {
+        await signInWithEmailAndPassword(auth, data.email, data.password);
+      } catch (error: any) {
+        // If admin doesn't exist, try creating it with the known password
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+             try {
+                 await createUserWithEmailAndPassword(auth, data.email, "100200300");
+                 // Now try to sign in with the password we just created
+                 await signInWithEmailAndPassword(auth, data.email, "100200300");
+             } catch (e) {
+                  toast({ variant: 'destructive', title: 'Login Failed', description: "Incorrect admin password." });
+             }
+        } else {
+             toast({ variant: 'destructive', title: 'Login Failed', description: error.message });
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    // Standard user flow: try to sign up, if they exist, sign them in.
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
-      // On success, useEffect will handle redirection.
+      await createUserWithEmailAndPassword(auth, data.email, data.password);
+      toast({
+        title: "Account Created",
+        description: "Your account has been created successfully. You are now logged in.",
+      });
     } catch (error: any) {
-      if (error.code === 'auth/user-not-found') {
-        // If user does not exist, create a new account.
+      if (error.code === 'auth/email-already-in-use') {
+        // This is the login path
         try {
-          if (data.email === 'admin@gmail.com') {
-            // Specific case for admin creation on first login attempt
-            await createUserWithEmailAndPassword(auth, data.email, "100200300");
-          } else {
-            // Create a regular user
-            await createUserWithEmailAndPassword(auth, data.email, data.password);
-            toast({
-              title: "Account Created",
-              description: "Your account has been created successfully. You are now logged in.",
-            });
-          }
-          // On successful creation, the onAuthStateChanged listener will trigger,
-          // and the useEffect will handle redirection.
-        } catch (creationError: any) {
+          await signInWithEmailAndPassword(auth, data.email, data.password);
+          // Success, useEffect will redirect
+        } catch (signInError: any) {
           toast({
             variant: 'destructive',
-            title: 'Sign Up Failed',
-            description: creationError.message || "Could not create your account.",
+            title: 'Login Failed',
+            description: "Incorrect password. Please try again.",
           });
         }
       } else {
-        // Handle other errors like incorrect password
+        // This is a real sign up error
         toast({
           variant: 'destructive',
-          title: 'Login Failed',
-          description: 'Invalid email or password.',
+          title: 'Sign Up Failed',
+          description: error.message || 'Could not create your account.',
         });
       }
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
   };
   
