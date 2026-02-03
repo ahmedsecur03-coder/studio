@@ -123,29 +123,45 @@ export function GeneratorForm() {
     setCreatingIndex(index);
 
     try {
+        // 1. Create the AI script document
+        const scriptsCollectionRef = collection(firestore, 'ai_generated_scripts');
+        const scriptData = {
+            scriptText: script,
+            creationDate: new Date().toISOString(),
+        };
+        const newScriptDocRef = await addDocumentNonBlocking(scriptsCollectionRef, scriptData);
+
+        if (!newScriptDocRef) {
+            throw new Error("Failed to create AI script document.");
+        }
+
+        // 2. Upload audio file
         const fileRef = storageRef(storage, `audio_files/${Date.now()}_${audioFile.name}`);
         await uploadBytes(fileRef, audioFile);
         const audioSrc = await getDownloadURL(fileRef);
 
+        // 3. Create the audio work document
         const data: Omit<AudioWork, "id"> = {
             title: {
                 en: form.getValues("title_en"),
                 ar: form.getValues("title_ar"),
             },
-            description: { en: "", ar: "" },
+            description: { en: "", ar: "" }, // Not collected in this form
             category: form.getValues("category"),
             language: form.getValues("language"),
             style: form.getValues("style"),
             audioSrc: audioSrc,
             waveform: generateWaveform(),
             originalScript: {
-                en: script,
-                ar: "" 
-            }
+                en: form.getValues("originalScript"),
+                ar: "" // Original script (Arabic) is not in this form
+            },
+            aiGeneratedScriptId: newScriptDocRef.id,
         };
 
-        const collectionRef = collection(firestore, 'audio_files');
-        addDocumentNonBlocking(collectionRef, data);
+        const audioFilesCollectionRef = collection(firestore, 'audio_files');
+        addDocumentNonBlocking(audioFilesCollectionRef, data);
+        
         toast({ title: "Success", description: t('admin.ai.work_created_success') });
 
     } catch (error) {

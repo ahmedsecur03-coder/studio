@@ -69,7 +69,7 @@
         },
         "aiGeneratedScriptId": {
           "type": "string",
-          "description": "Reference to AiGeneratedScript. (Relationship: AiGeneratedScript 1:1 AudioFile)"
+          "description": "Reference to an AiGeneratedScript document. (Relationship: AiGeneratedScript 1:1 AudioFile)"
         },
         "originalScript": {
           "type": "object",
@@ -144,10 +144,6 @@
       "type": "object",
       "description": "Represents an AI-generated script for an audio file.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AI-generated script."
-        },
         "scriptText": {
           "type": "string",
           "description": "The actual AI-generated script text."
@@ -156,17 +152,11 @@
           "type": "string",
           "description": "The date and time when the script was generated.",
           "format": "date-time"
-        },
-        "audioFileId": {
-          "type": "string",
-          "description": "Reference to AudioFile. (Relationship: AudioFile 1:1 AiGeneratedScript)"
         }
       },
       "required": [
-        "id",
         "scriptText",
-        "creationDate",
-        "audioFileId"
+        "creationDate"
       ]
     }
   },
@@ -177,56 +167,23 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/audio_files/{audioFileId}",
-        "definition": {
-          "entityName": "AudioFile",
-          "schema": {
-            "$ref": "#/backend/entities/AudioFile"
-          },
-          "description": "Stores audio file metadata. Includes fields for file name, URL, description, category, language, and style.  It serves as the central repository for audio portfolio content.",
-          "params": [
-            {
-              "name": "audioFileId",
-              "description": "Unique identifier for the audio file."
-            }
-          ]
-        }
+    "/audio_files/{audioFileId}": {
+      "schema": {
+        "$ref": "#/backend/entities/AudioFile"
       },
-      {
-        "path": "/categories/{categoryId}",
-        "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Stores audio file categories, such as 'Commercial' or 'Documentary'. The document ID serves as the unique slug for the category.",
-          "params": [
-            {
-              "name": "categoryId",
-              "description": "Unique identifier (slug) for the category."
-            }
-          ]
-        }
+      "description": "Stores audio file metadata. Includes fields for file name, URL, description, category, language, and style. It serves as the central repository for audio portfolio content."
+    },
+    "/categories/{categoryId}": {
+      "schema": {
+        "$ref": "#/backend/entities/Category"
       },
-      {
-        "path": "/ai_generated_scripts/{aiGeneratedScriptId}",
-        "definition": {
-          "entityName": "AiGeneratedScript",
-          "schema": {
-            "$ref": "#/backend/entities/AiGeneratedScript"
-          },
-          "description": "Stores AI-generated scripts associated with audio files.",
-          "params": [
-            {
-              "name": "aiGeneratedScriptId",
-              "description": "Unique identifier for the AI-generated script."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to showcase audio files and associated metadata for Cobra Audio, a voice-over artist's portfolio. The structure prioritizes ease of access for visitors and straightforward content management for the admin. Authorization independence is achieved by ensuring that access control depends on the existence of documents within specific collections rather than relying on hierarchical `get()` calls, simplifying security rules. The structure also facilitates robust `list` operations, addressing QAPs by segregating data based on its purpose. Categories and AI-generated scripts are stored as separate collections linked to audio files by ID, enabling efficient querying and management. The use of explicit IDs for all entities ensures predictable schema and easy referencing."
+      "description": "Stores audio file categories, such as 'Commercial' or 'Documentary'. The document ID serves as the unique slug for the category."
+    },
+    "/ai_generated_scripts/{aiGeneratedScriptId}": {
+      "schema": {
+        "$ref": "#/backend/entities/AiGeneratedScript"
+      },
+      "description": "Stores AI-generated scripts associated with audio files."
+    }
   }
 }
