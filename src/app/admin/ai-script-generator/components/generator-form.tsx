@@ -29,7 +29,8 @@ const formSchema = z.object({
   title_en: z.string().min(1, "Title is required"),
   title_ar: z.string().min(1, "Title is required"),
   audioFile: z.any().refine(file => file?.length > 0, "Audio file is required."),
-  originalScript: z.string().min(10, "Script must be at least 10 characters."),
+  originalScript_en: z.string().min(10, "Script must be at least 10 characters."),
+  originalScript_ar: z.string().optional(),
   numAlternatives: z.coerce.number().int().min(1).max(5),
   category: z.string().min(1, "Category is required"),
   language: z.enum(['Arabic', 'English', 'Both']),
@@ -61,7 +62,8 @@ export function GeneratorForm() {
     defaultValues: {
       title_en: "",
       title_ar: "",
-      originalScript: "",
+      originalScript_en: "",
+      originalScript_ar: "",
       numAlternatives: 3,
       category: "",
       language: "English",
@@ -82,7 +84,7 @@ export function GeneratorForm() {
       
       const formData = new FormData();
       formData.append("audioTrackDataUri", audioTrackDataUri);
-      formData.append("originalScript", data.originalScript);
+      formData.append("originalScript", data.originalScript_en);
       formData.append("numAlternatives", data.numAlternatives.toString());
 
       const result = await generateScriptsAction(formData);
@@ -153,8 +155,8 @@ export function GeneratorForm() {
             audioSrc: audioSrc,
             waveform: generateWaveform(),
             originalScript: {
-                en: form.getValues("originalScript"),
-                ar: "" // Original script (Arabic) is not in this form
+                en: form.getValues("originalScript_en"),
+                ar: form.getValues("originalScript_ar") || '',
             },
             aiGeneratedScriptId: newScriptDocRef.id,
         };
@@ -311,19 +313,34 @@ export function GeneratorForm() {
                 />
               </div>
 
-              <FormField
-                control={form.control}
-                name="originalScript"
-                render={({ field }) => (
-                  <FormItem>
-                    <Label>{t('admin.ai.form.script_label')}</Label>
-                    <FormControl>
-                      <Textarea rows={8} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid gap-6 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="originalScript_en"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Label>{t('admin.ai.form.script_en_label')}</Label>
+                      <FormControl>
+                        <Textarea rows={8} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="originalScript_ar"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Label>{t('admin.ai.form.script_ar_label')}</Label>
+                      <FormControl>
+                        <Textarea rows={8} dir="rtl" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <Button type="submit" disabled={isGenerating || creatingIndex !== null}>
                 {isGenerating && <Loader2 className="me-2 h-4 w-4 animate-spin" />}

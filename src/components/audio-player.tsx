@@ -87,7 +87,10 @@ export function AudioPlayer({ src, waveform }: AudioPlayerProps) {
       audio.addEventListener('timeupdate', handleTimeUpdate);
       audio.addEventListener('loadedmetadata', handleLoadedMetadata);
       audio.addEventListener('ended', () => setIsPlaying(false));
+      
+      // Cleanup function
       return () => {
+        audio.pause(); // Stop playback on unmount
         audio.removeEventListener('timeupdate', handleTimeUpdate);
         audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
         audio.removeEventListener('ended', () => setIsPlaying(false));
