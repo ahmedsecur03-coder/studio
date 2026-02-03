@@ -46,6 +46,8 @@
   "admin.portfolio.form.title_ar": "Title (Arabic)",
   "admin.portfolio.form.description_en": "Description (English)",
   "admin.portfolio.form.description_ar": "Description (Arabic)",
+  "admin.portfolio.form.original_script_en": "Original Script (English)",
+  "admin.portfolio.form.original_script_ar": "Original Script (Arabic)",
   "admin.portfolio.form.category": "Category",
   "admin.portfolio.form.language": "Language",
   "admin.portfolio.form.style": "Style",

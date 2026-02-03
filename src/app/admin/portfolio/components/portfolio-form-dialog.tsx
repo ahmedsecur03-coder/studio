@@ -43,6 +43,8 @@ const formSchema = z.object({
   language: z.enum(['Arabic', 'English', 'Both']),
   style: z.string().min(1, "Style is required"),
   audioFile: z.any().optional(),
+  originalScript_en: z.string().optional(),
+  originalScript_ar: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -75,6 +77,8 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
       category: 'Commercial',
       language: 'Arabic',
       style: '',
+      originalScript_en: '',
+      originalScript_ar: '',
     }
   });
   
@@ -88,6 +92,8 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
         category: work.category,
         language: work.language,
         style: work.style,
+        originalScript_en: work.originalScript?.en ?? '',
+        originalScript_ar: work.originalScript?.ar ?? '',
       });
     } else {
       form.reset();
@@ -115,7 +121,7 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
         audioSrc = await getDownloadURL(fileRef);
       }
       
-      const data: AudioWork = {
+      const data: Omit<AudioWork, "id"> = {
         title: {
           en: values.title_en,
           ar: values.title_ar,
@@ -129,7 +135,15 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
         style: values.style,
         audioSrc: audioSrc,
         waveform: work?.waveform || generateWaveform(),
+        originalScript: {
+          en: values.originalScript_en || '',
+          ar: values.originalScript_ar || ''
+        }
       };
+
+      if (!values.originalScript_en && !values.originalScript_ar) {
+        delete data.originalScript;
+      }
 
       if (work) {
         // Update existing document
@@ -225,6 +239,35 @@ export function PortfolioFormDialog({ isOpen, setIsOpen, work, onFinished }: Por
               />
             </div>
             
+             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+               <FormField
+                control={form.control}
+                name="originalScript_en"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>{t('admin.portfolio.form.original_script_en')}</Label>
+                    <FormControl>
+                      <Textarea rows={5} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="originalScript_ar"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>{t('admin.portfolio.form.original_script_ar')}</Label>
+                    <FormControl>
+                      <Textarea rows={5} dir="rtl" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               <FormField
                 control={form.control}

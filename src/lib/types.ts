@@ -15,4 +15,9 @@ export type AudioWork = {
   style: string;
   audioSrc: string;
   waveform: number[];
+  aiGeneratedScriptId?: string;
+  originalScript?: {
+    en: string;
+    ar: string;
+  };
 };

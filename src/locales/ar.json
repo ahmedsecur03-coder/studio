@@ -46,6 +46,8 @@
   "admin.portfolio.form.title_ar": "العنوان (العربية)",
   "admin.portfolio.form.description_en": "الوصف (الإنجليزية)",
   "admin.portfolio.form.description_ar": "الوصف (العربية)",
+  "admin.portfolio.form.original_script_en": "النص الأصلي (الإنجليزية)",
+  "admin.portfolio.form.original_script_ar": "النص الأصلي (العربية)",
   "admin.portfolio.form.category": "الفئة",
   "admin.portfolio.form.language": "اللغة",
   "admin.portfolio.form.style": "النمط",

@@ -78,6 +78,18 @@
         "aiGeneratedScriptId": {
           "type": "string",
           "description": "Reference to AiGeneratedScript. (Relationship: AiGeneratedScript 1:1 AudioFile)"
+        },
+        "originalScript": {
+          "type": "object",
+          "description": "The original script of the audio work in multiple languages.",
+          "properties": {
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            }
+          }
         }
       },
       "required": [
