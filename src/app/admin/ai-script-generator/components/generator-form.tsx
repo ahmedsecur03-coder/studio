@@ -28,6 +28,8 @@ const languages = ['Arabic', 'English', 'Both'];
 const formSchema = z.object({
   title_en: z.string().min(1, "Title is required"),
   title_ar: z.string().min(1, "Title is required"),
+  description_en: z.string().min(1, "Description is required"),
+  description_ar: z.string().min(1, "Description is required"),
   audioFile: z.any().refine(file => file?.length > 0, "Audio file is required."),
   originalScript_en: z.string().min(10, "Script must be at least 10 characters."),
   originalScript_ar: z.string().optional(),
@@ -62,6 +64,8 @@ export function GeneratorForm() {
     defaultValues: {
       title_en: "",
       title_ar: "",
+      description_en: "",
+      description_ar: "",
       originalScript_en: "",
       originalScript_ar: "",
       numAlternatives: 3,
@@ -148,7 +152,10 @@ export function GeneratorForm() {
                 en: form.getValues("title_en"),
                 ar: form.getValues("title_ar"),
             },
-            description: { en: "", ar: "" }, // Not collected in this form
+            description: {
+                en: form.getValues("description_en"),
+                ar: form.getValues("description_ar"),
+            },
             category: form.getValues("category"),
             language: form.getValues("language"),
             style: form.getValues("style"),
@@ -210,6 +217,35 @@ export function GeneratorForm() {
                       <Label>{t('admin.ai.form.title_ar_label')}</Label>
                       <FormControl>
                         <Input dir="rtl" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+               <div className="grid gap-6 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="description_en"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Label>{t('admin.ai.form.description_en_label')}</Label>
+                      <FormControl>
+                        <Textarea rows={3} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="description_ar"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Label>{t('admin.ai.form.description_ar_label')}</Label>
+                      <FormControl>
+                        <Textarea rows={3} dir="rtl" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -81,6 +81,8 @@
   "admin.ai.copy_button": "Copy",
   "admin.ai.form.title_en_label": "Work Title (English)",
   "admin.ai.form.title_ar_label": "Work Title (Arabic)",
+  "admin.ai.form.description_en_label": "Work Description (English)",
+  "admin.ai.form.description_ar_label": "Work Description (Arabic)",
   "admin.ai.create_work_button": "Create Work",
   "admin.ai.work_created_success": "New portfolio work created successfully.",
   "admin.ai.creating_work": "Creating work..."

@@ -81,6 +81,8 @@
   "admin.ai.copy_button": "نسخ",
   "admin.ai.form.title_en_label": "عنوان العمل (الإنجليزية)",
   "admin.ai.form.title_ar_label": "عنوان العمل (العربية)",
+  "admin.ai.form.description_en_label": "وصف العمل (الإنجليزية)",
+  "admin.ai.form.description_ar_label": "وصف العمل (العربية)",
   "admin.ai.create_work_button": "إنشاء عمل",
   "admin.ai.work_created_success": "تم إنشاء عمل جديد في معرض الأعمال بنجاح.",
   "admin.ai.creating_work": "جاري إنشاء العمل..."
