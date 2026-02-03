@@ -6,6 +6,7 @@ import { z } from "zod";
 const inputSchema = z.object({
   audioTrackDataUri: z.string(),
   originalScript: z.string(),
+  scriptLang: z.string(),
   numAlternatives: z.number().int().min(1).max(5),
 });
 
@@ -14,6 +15,7 @@ export async function generateScriptsAction(formData: FormData) {
     const data = {
       audioTrackDataUri: formData.get("audioTrackDataUri") as string,
       originalScript: formData.get("originalScript") as string,
+      scriptLang: formData.get("scriptLang") as string,
       numAlternatives: parseInt(formData.get("numAlternatives") as string, 10),
     };
 

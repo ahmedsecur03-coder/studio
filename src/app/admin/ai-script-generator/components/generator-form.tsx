@@ -31,12 +31,15 @@ const formSchema = z.object({
   description_en: z.string().min(1, "Description is required"),
   description_ar: z.string().min(1, "Description is required"),
   audioFile: z.any().refine(file => file?.length > 0, "Audio file is required."),
-  originalScript_en: z.string().min(10, "Script must be at least 10 characters."),
+  originalScript_en: z.string().optional(),
   originalScript_ar: z.string().optional(),
   numAlternatives: z.coerce.number().int().min(1).max(5),
   category: z.string().min(1, "Category is required"),
   language: z.enum(['Arabic', 'English', 'Both']),
   style: z.string().min(1, "Style is required"),
+}).refine(data => data.originalScript_en || data.originalScript_ar, {
+  message: "At least one original script (English or Arabic) is required.",
+  path: ["originalScript_en"], // Show error on the first script field
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -85,10 +88,14 @@ export function GeneratorForm() {
 
     reader.onload = async () => {
       const audioTrackDataUri = reader.result as string;
+
+      const originalScript = data.originalScript_en || data.originalScript_ar!;
+      const scriptLang = data.originalScript_en ? 'en' : 'ar';
       
       const formData = new FormData();
       formData.append("audioTrackDataUri", audioTrackDataUri);
-      formData.append("originalScript", data.originalScript_en);
+      formData.append("originalScript", originalScript);
+      formData.append("scriptLang", scriptLang);
       formData.append("numAlternatives", data.numAlternatives.toString());
 
       const result = await generateScriptsAction(formData);
@@ -162,7 +169,7 @@ export function GeneratorForm() {
             audioSrc: audioSrc,
             waveform: generateWaveform(),
             originalScript: {
-                en: form.getValues("originalScript_en"),
+                en: form.getValues("originalScript_en") || '',
                 ar: form.getValues("originalScript_ar") || '',
             },
             aiGeneratedScriptId: newScriptDocRef.id,

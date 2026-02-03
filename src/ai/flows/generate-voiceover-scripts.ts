@@ -15,9 +15,10 @@ const GenerateVoiceoverScriptsInputSchema = z.object({
   audioTrackDataUri: z
     .string()
     .describe(
-      'The audio track to generate alternative scripts for, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' // Corrected the expected format
+      "The audio track to generate alternative scripts for, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   originalScript: z.string().describe('The original voice-over script.'),
+  scriptLang: z.string().describe('The language of the original script (e.g., "en" or "ar").'),
   numAlternatives: z
     .number()
     .int()
@@ -45,17 +46,19 @@ const prompt = ai.definePrompt({
   name: 'generateVoiceoverScriptsPrompt',
   input: {schema: GenerateVoiceoverScriptsInputSchema},
   output: {schema: GenerateVoiceoverScriptsOutputSchema},
-  prompt: `You are a professional voice-over script writer. Given an original voice-over script and an audio track, generate {{numAlternatives}} alternative scripts that are suitable for the audio. The alternative scripts should:
+  prompt: `You are a professional voice-over script writer. Given an original voice-over script and an audio track, generate {{numAlternatives}} alternative scripts that are suitable for the audio.
 
-- Be similar in tone and style to the original script.
-- Fit the timing and pacing of the audio track.
-- Offer creative variations while maintaining the core message.
+The alternative scripts must be in the same language as the original script, which is {{scriptLang}}.
+The scripts should be similar in tone and style to the original, fit the timing of the audio, and offer creative variations on the core message.
 
-Original Script: {{{originalScript}}}
-Audio Track: {{media url=audioTrackDataUri}}
+Original Script:
+{{{originalScript}}}
 
-Respond with a JSON array of alternative scripts.
-`, // Added audio track reference
+Audio Track:
+{{media url=audioTrackDataUri}}
+
+Respond ONLY with a valid JSON object with a single key "alternativeScripts" which is an array of strings. Do not include any other text, explanation, or markdown formatting.
+`,
 });
 
 const generateVoiceoverScriptsFlow = ai.defineFlow(
