@@ -158,12 +158,91 @@
         "scriptText",
         "creationDate"
       ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User Profile",
+      "type": "object",
+      "description": "Represents a user's public profile information.",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the user's profile picture."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the user profile was created."
+        }
+      },
+      "required": [
+        "email",
+        "createdAt"
+      ]
+    },
+    "Booking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a booking or quote request made by a user for an audio work.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who made the booking."
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "The email of the user who made the booking."
+        },
+        "audioWorkId": {
+          "type": "string",
+          "description": "The ID of the audio work being booked."
+        },
+        "audioWorkTitle": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "ar": { "type": "string" }
+          },
+          "description": "The title of the audio work at the time of booking."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the booking.",
+          "enum": ["Pending", "Contacted", "Completed", "Cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the booking was created."
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "audioWorkId",
+        "audioWorkTitle",
+        "status",
+        "createdAt"
+      ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
@@ -184,6 +263,18 @@
         "$ref": "#/backend/entities/AiGeneratedScript"
       },
       "description": "Stores AI-generated scripts associated with audio files."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/backend/entities/UserProfile"
+      },
+      "description": "Stores public user profile information. The document ID is the user's Firebase Auth UID."
+    },
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/backend/entities/Booking"
+      },
+      "description": "Stores booking requests from users for specific audio works."
     }
   }
 }

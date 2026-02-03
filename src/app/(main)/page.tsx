@@ -103,7 +103,7 @@ export default function HomePage() {
               {featuredWorks.map((work) => {
                 const category = categories?.find(c => c.id === work.category);
                 return (
-                  <PortfolioCard key={work.id} work={work as WithId<AudioWork>} categoryName={category?.name[lang]} />
+                  <PortfolioCard key={work.id} work={work as WithId<AudioWork>} categoryName={category?.name[lang]} user={user} />
                 )
               })}
             </div>

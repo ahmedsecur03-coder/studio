@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, ListMusic, BrainCircuit, Tags } from 'lucide-react';
+import { LayoutDashboard, ListMusic, BrainCircuit, Tags, ShoppingBag } from 'lucide-react';
 
 import {
   Sidebar,
@@ -35,6 +35,11 @@ export function AdminSidebar() {
       href: '/admin/categories',
       label: t('admin.sidebar.categories'),
       icon: <Tags />,
+    },
+    {
+      href: '/admin/bookings',
+      label: t('admin.sidebar.bookings'),
+      icon: <ShoppingBag />,
     },
     {
       href: '/admin/ai-script-generator',

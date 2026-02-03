@@ -5,7 +5,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import type { AudioWork, Category } from "@/lib/types";
 import { PortfolioCard } from "@/components/portfolio-card";
 import { Button } from "@/components/ui/button";
-import { useCollection, WithId } from "@/firebase";
+import { useCollection, WithId, useUser } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import { useFirestore, useMemoFirebase } from "@/firebase/provider";
 
@@ -14,6 +14,7 @@ export default function PortfolioPage() {
   const { t, lang } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<string>('All');
   const firestore = useFirestore();
+  const { user } = useUser();
 
   const audioWorksQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -71,7 +72,7 @@ export default function PortfolioPage() {
           {filteredWorks?.map(work => {
              const category = categories?.find(c => c.id === work.category);
              return (
-                <PortfolioCard key={work.id} work={work as WithId<AudioWork>} categoryName={category?.name[lang]}/>
+                <PortfolioCard key={work.id} work={work as WithId<AudioWork>} categoryName={category?.name[lang]} user={user} />
              )
           })}
         </div>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, LogOut } from 'lucide-react';
+import { Menu, LogOut, Briefcase } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 
 import { useTranslation } from '@/hooks/use-translation';
@@ -26,16 +26,15 @@ export function Header() {
     router.push('/');
   };
 
-  const baseNavLinks = [
+  const navLinks = [
     { href: '/', label: t('nav.home') },
     { href: '/portfolio', label: t('nav.portfolio') },
     { href: '/about', label: t('nav.about') },
     { href: '/contact', label: t('nav.contact') },
   ];
 
-  const isAdminUser = !isUserLoading && user && user.email === 'admin@gmail.com';
-
-  const navLinks = isAdminUser ? [...baseNavLinks, { href: '/admin', label: t('nav.admin') }] : baseNavLinks;
+  const isAdmin = !isUserLoading && user && user.email === 'admin@gmail.com';
+  const isRegularUser = !isUserLoading && user && user.email !== 'admin@gmail.com';
   
   const closeSheet = () => setSheetOpen(false);
 
@@ -63,22 +62,24 @@ export function Header() {
         </Link>
         <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
           {renderNavLinks()}
+          {isAdmin && <Link href="/admin" className="text-muted-foreground transition-colors hover:text-primary">{t('nav.admin')}</Link>}
+          {isRegularUser && <Link href="/my-requests" className="text-muted-foreground transition-colors hover:text-primary">{t('nav.my_requests')}</Link>}
         </nav>
         <div className="flex items-center gap-2">
           <LangSwitcher />
-          {!isUserLoading && (
-            <>
-              {isAdminUser ? (
-                <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Logout">
-                  <LogOut className="h-[1.2rem] w-[1.2rem]" />
-                </Button>
-              ) : (
-                <div className="hidden md:block">
-                  {!pathname.startsWith('/login') && <Button asChild variant="outline" size="sm"><Link href="/login">Login</Link></Button>}
-                </div>
-              )}
-            </>
+          
+          {isUserLoading ? (
+             <div className="h-8 w-16 animate-pulse rounded-md bg-muted-foreground/20" />
+          ) : user ? (
+            <Button variant="ghost" size="icon" onClick={handleLogout} aria-label={t('nav.logout')}>
+              <LogOut className="h-[1.2rem] w-[1.2rem]" />
+            </Button>
+          ) : (
+             <div className="hidden md:block">
+                {!pathname.startsWith('/login') && <Button asChild variant="outline" size="sm"><Link href="/login">{t('nav.login')}</Link></Button>}
+             </div>
           )}
+
           <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
@@ -89,13 +90,15 @@ export function Header() {
             <SheetContent>
               <div className="mt-8 flex flex-col items-center space-y-6">
                 {renderNavLinks(true)}
+                 {isAdmin && <Link href="/admin" onClick={closeSheet} className="py-2 text-lg text-muted-foreground">{t('nav.admin')}</Link>}
+                 {isRegularUser && <Link href="/my-requests" onClick={closeSheet} className="py-2 text-lg text-muted-foreground">{t('nav.my_requests')}</Link>}
                 <div className="pt-4">
                   {!isUserLoading && (
                     <>
-                      {isAdminUser ? (
-                        <Button onClick={() => { handleLogout(); closeSheet(); }} variant="outline" size="lg">Logout</Button>
+                      {user ? (
+                        <Button onClick={() => { handleLogout(); closeSheet(); }} variant="outline" size="lg">{t('nav.logout')}</Button>
                       ) : (
-                        !pathname.startsWith('/login') && <Button asChild variant="outline" size="lg"><Link href="/login" onClick={closeSheet}>Login</Link></Button>
+                        !pathname.startsWith('/login') && <Button asChild variant="outline" size="lg"><Link href="/login" onClick={closeSheet}>{t('nav.login')}</Link></Button>
                       )}
                     </>
                   )}

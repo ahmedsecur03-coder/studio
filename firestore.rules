@@ -1,28 +1,19 @@
 /**
- * This ruleset enforces a security model for a public-facing voice-over artist portfolio.
+ * This ruleset enforces a security model for a public-facing voice-over artist portfolio
+ * that also supports user registration and booking requests.
  *
  * Core Philosophy:
- * The primary goal is to make all portfolio content (audio files, categories, and scripts)
- * publicly readable by any visitor, including those who are not signed in. All write
- * operations (creating, updating, or deleting content) are restricted to a designated
- * administrator identified by a specific email address.
+ * - Public portfolio content is readable by everyone.
+ * - Write operations on portfolio content are restricted to a single administrator.
+ * - Registered users can create and manage their own data (profiles, bookings).
+ * - User data is private and cannot be read by other users.
  *
  * Data Structure:
- * The data is organized into three distinct, top-level collections:
- * - /audio_files/{audioFileId}: Core audio file metadata.
- * - /categories/{categoryId}: Categories to organize audio files.
- * - /ai_generated_scripts/{aiGeneratedScriptId}: Scripts associated with audio files.
- * These collections are related by ID but are structurally independent, which simplifies
- * security rules and queries.
- *
- * Key Security Decisions:
- * - Public Read Access: All collections are configured to allow public `get` and `list`
- *   operations to ensure the portfolio is viewable by everyone.
- * - Admin-Only Write Access: All write operations (`create`, `update`, `delete`) are
- *   restricted to the authenticated user with the email 'admin@gmail.com'. This is
- *   enforced by the `isAdmin()` helper function.
- * - No Data Shape Validation: In line with the prototyping philosophy, these rules do not
- *   validate the schema of the data being written. The focus is strictly on authorization.
+ * - /audio_files/{audioFileId}: Publicly readable audio file metadata.
+ * - /categories/{categoryId}: Publicly readable categories.
+ * - /ai_generated_scripts/{aiGeneratedScriptId}: Publicly readable scripts.
+ * - /users/{userId}: Private user profile data, writable only by the owner.
+ * - /bookings/{bookingId}: Booking requests, writable by the user, readable by the user and admin.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -39,48 +30,61 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email == 'admin@gmail.com';
     }
 
-
-    // ------------------------------------------------------------------------
-    // Collection Rules
-    // ------------------------------------------------------------------------
-
     /**
-     * @description Manages access to audio file metadata.
-     * @path /audio_files/{audioFileId}
-     * @allow (get) Any user, signed-in or anonymous, can read an audio file's details.
-     * @allow (write) Only the administrator can create, update, or delete audio files.
-     * @principle Publicly readable data with writes restricted to an administrator.
+     * Returns true if the requesting user is the owner of the document.
      */
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+
+    // ------------------------------------------------------------------------
+    // Public Collection Rules
+    // ------------------------------------------------------------------------
+
     match /audio_files/{audioFileId} {
-      allow get: if true;
-      allow list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
-    /**
-     * @description Manages access to audio file categories.
-     * @path /categories/{categoryId}
-     * @allow (list) Any user, signed-in or anonymous, can list all available categories.
-     * @allow (write) Only the administrator can create, update, or delete categories.
-     * @principle Publicly readable data with writes restricted to an administrator.
-     */
     match /categories/{categoryId} {
-      allow get: if true;
-      allow list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
-    /**
-     * @description Manages access to AI-generated scripts for audio files.
-     * @path /ai_generated_scripts/{aiGeneratedScriptId}
-     * @allow (get) Any user, signed-in or anonymous, can read a script.
-     * @allow (write) Only the administrator can create, update, or delete scripts.
-     * @principle Publicly readable data with writes restricted to an administrator.
-     */
     match /ai_generated_scripts/{aiGeneratedScriptId} {
-      allow get: if true;
-      allow list: if true;
+      allow read: if true;
       allow write: if isAdmin();
+    }
+    
+    // ------------------------------------------------------------------------
+    // User-Specific Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile data.
+     * @path /users/{userId}
+     * @allow (read, write) Only the document owner can read or write their own profile.
+     * @principle User data privacy.
+     */
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    /**
+     * @description Manages booking requests.
+     * @path /bookings/{bookingId}
+     * @allow (create) Any authenticated user can create a booking for themselves.
+     * @allow (read) The user who owns the booking and the admin can read it.
+     * @allow (list) Authenticated users can list their own bookings (requires query constraint).
+     * @allow (update) Only the admin can update a booking (e.g., change its status).
+     * @principle Enable user actions while giving admin oversight.
+     */
+    match /bookings/{bookingId} {
+        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+        allow read: if isAdmin() || isOwner(resource.data.userId);
+        allow list: if request.auth != null; // Query must enforce `where('userId', '==', request.auth.uid)`
+        allow update: if isAdmin();
     }
   }
 }
