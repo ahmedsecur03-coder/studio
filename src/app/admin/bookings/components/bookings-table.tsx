@@ -31,14 +31,14 @@ const bookingStatuses: Booking['status'][] = ['Pending', 'Contacted', 'Completed
 export function BookingsTable() {
   const {t, lang} = useTranslation();
   const [sorting, setSorting] = React.useState<SortingState>([])
-  const { user } = useUser();
+  const { user, isUserLoading: isUserAuthLoading } = useUser();
 
   const firestore = useFirestore();
   
   const bookingsQuery = useMemoFirebase(() => {
-    if(!firestore || !user || user.email !== 'admin@gmail.com') return null;
+    if(isUserAuthLoading || !firestore || !user || user.email !== 'admin@gmail.com') return null;
     return query(collection(firestore, 'bookings'), orderBy('createdAt', 'desc'));
-  }, [firestore, user]);
+  }, [firestore, user, isUserAuthLoading]);
 
   const { data: bookings, isLoading } = useCollection<Booking>(bookingsQuery);
 
