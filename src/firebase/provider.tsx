@@ -74,10 +74,76 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
-    if (!auth) { // If no Auth service instance, cannot determine user state
-      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth service not provided.") });
+    if (!auth || !firestore) {
+      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth or Firestore service not provided.") });
       return;
     }
+
+    const seedDatabase = async () => {
+        console.log("Checking database for initial data...");
+        
+        // 1. Seed Categories if they don't exist
+        const categoriesToSeed = [
+            { id: 'commercial', name: { en: 'Commercial', ar: 'إعلانات تجارية' }, description: { en: 'Voice-overs for commercials.', ar: 'تعليق صوتي للإعلانات التجارية.' } },
+            { id: 'documentary', name: { en: 'Documentary', ar: 'أفلام وثائقية' }, description: { en: 'Voice-overs for documentaries.', ar: 'تعليق صوتي للأفلام الوثائقية.' } },
+            { id: 'ivr', name: { en: 'IVR', ar: 'رد آلي' }, description: { en: 'IVR and telephony systems.', ar: 'أنظمة الرد الآلي والهاتف.' } }
+        ];
+  
+        for (const cat of categoriesToSeed) {
+            const catRef = doc(firestore, 'categories', cat.id);
+            const catDoc = await getDoc(catRef);
+            if (!catDoc.exists()) {
+                console.log(`Seeding category: ${cat.id}`);
+                await setDoc(catRef, { name: cat.name, description: cat.description });
+            }
+        }
+  
+        // 2. Seed Audio Works if the collection is empty
+        const audioWorksRef = collection(firestore, 'audio_files');
+        const audioWorksSnapshot = await getDocs(audioWorksRef);
+  
+        if (audioWorksSnapshot.empty) {
+            console.log("Seeding audio works...");
+            const generateWaveform = () => Array.from({ length: 100 }, () => Math.random());
+            
+            const worksToSeed = [
+              {
+                title: { en: 'Luxury Car Ad', ar: 'إعلان سيارة فاخرة' },
+                description: { en: 'A powerful and sleek voice for a luxury car advertisement.', ar: 'صوت قوي وأنيق لإعلان سيارة فاخرة.' },
+                category: 'commercial',
+                language: 'Arabic',
+                style: 'Energetic',
+                audioSrc: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+              },
+              {
+                title: { en: 'Nature Documentary', ar: 'وثائقي عن الطبيعة' },
+                description: { en: 'A calm and engaging narration for a nature documentary.', ar: 'سرد هادئ وجذاب لوثائقي عن الطبيعة.' },
+                category: 'documentary',
+                language: 'English',
+                style: 'Narrative',
+                audioSrc: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+              },
+              {
+                title: { en: 'Corporate IVR', ar: 'رد آلي للشركات' },
+                description: { en: 'Professional and clear voice for a corporate IVR system.', ar: 'صوت احترافي وواضح لنظام الرد الآلي للشركات.' },
+                category: 'ivr',
+                language: 'Both',
+                style: 'Corporate',
+                audioSrc: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+              },
+            ];
+  
+            for (const work of worksToSeed) {
+                await addDoc(audioWorksRef, {
+                  ...work,
+                  waveform: generateWaveform(),
+                });
+            }
+             console.log("Finished seeding audio works.");
+        } else {
+          console.log("Audio works collection is not empty, skipping seeding.");
+        }
+      };
 
     setUserAuthState({ user: null, isUserLoading: true, userError: null }); // Reset on auth instance change
 
@@ -94,6 +160,20 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           }, { merge: true }).catch(error => {
               console.error("Error writing user profile:", error);
           });
+          
+          if (firebaseUser.email === 'admin@gmail.com') {
+             if (typeof window !== 'undefined') {
+                const hasSeeded = localStorage.getItem('db_seeded_v1');
+                if (!hasSeeded) {
+                    seedDatabase().then(() => {
+                        localStorage.setItem('db_seeded_v1', 'true');
+                        console.log("Database seeding process finished.");
+                    }).catch(error => {
+                      console.error("Error seeding database:", error);
+                    });
+                }
+            }
+          }
         }
         setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
       },
@@ -103,92 +183,8 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       }
     );
     return () => unsubscribe(); // Cleanup
-  }, [auth, firestore]); // Depends on the auth instance
+  }, [auth, firestore]);
   
-    // Effect to seed the database with initial data
-  useEffect(() => {
-    if (!firestore) return;
-
-    const seedDatabase = async () => {
-      console.log("Checking database for initial data...");
-      
-      // 1. Seed Categories if they don't exist
-      const categoriesToSeed = [
-          { id: 'commercial', name: { en: 'Commercial', ar: 'إعلانات تجارية' }, description: { en: 'Voice-overs for commercials.', ar: 'تعليق صوتي للإعلانات التجارية.' } },
-          { id: 'documentary', name: { en: 'Documentary', ar: 'أفلام وثائقية' }, description: { en: 'Voice-overs for documentaries.', ar: 'تعليق صوتي للأفلام الوثائقية.' } },
-          { id: 'ivr', name: { en: 'IVR', ar: 'رد آلي' }, description: { en: 'IVR and telephony systems.', ar: 'أنظمة الرد الآلي والهاتف.' } }
-      ];
-
-      for (const cat of categoriesToSeed) {
-          const catRef = doc(firestore, 'categories', cat.id);
-          const catDoc = await getDoc(catRef);
-          if (!catDoc.exists()) {
-              console.log(`Seeding category: ${cat.id}`);
-              await setDoc(catRef, { name: cat.name, description: cat.description });
-          }
-      }
-
-      // 2. Seed Audio Works if the collection is empty
-      const audioWorksRef = collection(firestore, 'audio_files');
-      const audioWorksSnapshot = await getDocs(audioWorksRef);
-
-      if (audioWorksSnapshot.empty) {
-          console.log("Seeding audio works...");
-          const generateWaveform = () => Array.from({ length: 100 }, () => Math.random());
-          
-          const worksToSeed = [
-            {
-              title: { en: 'Luxury Car Ad', ar: 'إعلان سيارة فاخرة' },
-              description: { en: 'A powerful and sleek voice for a luxury car advertisement.', ar: 'صوت قوي وأنيق لإعلان سيارة فاخرة.' },
-              category: 'commercial',
-              language: 'Arabic',
-              style: 'Energetic',
-              audioSrc: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-            },
-            {
-              title: { en: 'Nature Documentary', ar: 'وثائقي عن الطبيعة' },
-              description: { en: 'A calm and engaging narration for a nature documentary.', ar: 'سرد هادئ وجذاب لوثائقي عن الطبيعة.' },
-              category: 'documentary',
-              language: 'English',
-              style: 'Narrative',
-              audioSrc: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-            },
-            {
-              title: { en: 'Corporate IVR', ar: 'رد آلي للشركات' },
-              description: { en: 'Professional and clear voice for a corporate IVR system.', ar: 'صوت احترافي وواضح لنظام الرد الآلي للشركات.' },
-              category: 'ivr',
-              language: 'Both',
-              style: 'Corporate',
-              audioSrc: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
-            },
-          ];
-
-          for (const work of worksToSeed) {
-              await addDoc(audioWorksRef, {
-                ...work,
-                waveform: generateWaveform(),
-              });
-          }
-           console.log("Finished seeding audio works.");
-      } else {
-        console.log("Audio works collection is not empty, skipping seeding.");
-      }
-    };
-
-    if (typeof window !== 'undefined') {
-        const hasSeeded = localStorage.getItem('db_seeded_v1');
-        if (!hasSeeded) {
-            seedDatabase().then(() => {
-                localStorage.setItem('db_seeded_v1', 'true');
-                console.log("Database seeding process finished.");
-            }).catch(error => {
-              console.error("Error seeding database:", error);
-            });
-        }
-    }
-  }, [firestore]);
-
-
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {
     const servicesAvailable = !!(firebaseApp && firestore && auth && storage);
