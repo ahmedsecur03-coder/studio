@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
 
 interface AudioPlayerProps {
   src: string;
@@ -28,33 +27,20 @@ export function AudioPlayer({ src, waveform }: AudioPlayerProps) {
   const [isMuted, setIsMuted] = useState(false);
 
   const togglePlayPause = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
+    const audio = audioRef.current;
+    if (!audio) return;
+    
+    if (audio.paused) {
+      audio.play().catch(error => console.error("Audio play was prevented.", error));
+    } else {
+      audio.pause();
     }
   };
-
-  const handleTimeUpdate = useCallback(() => {
-    if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
-    }
-  }, []);
-
-  const handleLoadedMetadata = useCallback(() => {
-    if (audioRef.current) {
-      setDuration(audioRef.current.duration);
-    }
-  }, []);
-
+  
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
     if (audioRef.current) {
       const seekTime = (e.nativeEvent.offsetX / e.currentTarget.offsetWidth) * duration;
       audioRef.current.currentTime = seekTime;
-      setCurrentTime(seekTime);
     }
   };
 
@@ -83,23 +69,36 @@ export function AudioPlayer({ src, waveform }: AudioPlayerProps) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    const onEnded = () => setIsPlaying(false);
+    if (!audio) return;
 
-    if (audio) {
-      audio.addEventListener('timeupdate', handleTimeUpdate);
-      audio.addEventListener('loadedmetadata', handleLoadedMetadata);
-      audio.addEventListener('ended', onEnded);
-      
-      // Cleanup function
-      return () => {
-        // The browser will stop playback automatically when the component unmounts.
-        // Explicitly calling pause() here can cause a harmless warning if play() was just called.
-        audio.removeEventListener('timeupdate', handleTimeUpdate);
-        audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
-        audio.removeEventListener('ended', onEnded);
-      };
-    }
-  }, [handleTimeUpdate, handleLoadedMetadata]);
+    const setAudioData = () => {
+      setDuration(audio.duration);
+      setCurrentTime(audio.currentTime);
+    };
+
+    const setAudioTime = () => setCurrentTime(audio.currentTime);
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+
+    audio.addEventListener('loadeddata', setAudioData);
+    audio.addEventListener('timeupdate', setAudioTime);
+    audio.addEventListener('play', handlePlay);
+    audio.addEventListener('pause', handlePause);
+    audio.addEventListener('ended', handlePause); // Also treat 'ended' as a pause
+
+    // Set initial state
+    setIsPlaying(!audio.paused);
+    setAudioData();
+
+    // cleanup
+    return () => {
+      audio.removeEventListener('loadeddata', setAudioData);
+      audio.removeEventListener('timeupdate', setAudioTime);
+      audio.removeEventListener('play', handlePlay);
+      audio.removeEventListener('pause', handlePause);
+      audio.removeEventListener('ended', handlePause);
+    };
+  }, []);
   
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
